@@ -1,0 +1,68 @@
+import { FELD_NACH_ID } from './felder'
+import type { Messwert } from './types'
+
+const zwei = (n: number) => String(n).padStart(2, '0')
+
+/** Date → "YYYY-MM-DD hh:mm:ss" (Ortszeit) */
+export function zeitstempel(d: Date = new Date()): string {
+  return (
+    `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())} ` +
+    `${zwei(d.getHours())}:${zwei(d.getMinutes())}:${zwei(d.getSeconds())}`
+  )
+}
+
+/** Wert eines <input type="datetime-local" step="1"> → Zeitstempel */
+export function zeitstempelAusInput(v: string): string {
+  const [datum, zeit = '00:00:00'] = v.split('T')
+  return `${datum} ${zeit.length === 5 ? zeit + ':00' : zeit}`
+}
+
+/** Zeitstempel → Wert für <input type="datetime-local" step="1"> */
+export function zeitstempelZuInput(z: string): string {
+  return z.replace(' ', 'T')
+}
+
+/** "21,5" oder "21.5" → 21.5; leer oder ungültig → null */
+export function parseZahl(text: string): number | null {
+  const t = text.trim().replace(/\s/g, '').replace(',', '.')
+  if (t === '') return null
+  const n = Number(t)
+  return Number.isFinite(n) ? n : null
+}
+
+export function formatZahl(n: number, dezimalen: number): string {
+  return n.toLocaleString('de-DE', { minimumFractionDigits: dezimalen, maximumFractionDigits: dezimalen })
+}
+
+/** Wert mit Einheit für die Anzeige */
+export function formatWert(m: Messwert): string {
+  const feld = FELD_NACH_ID[m.feld]
+  if (feld?.typ === 'zahl' && typeof m.wert === 'number') {
+    return `${formatZahl(m.wert, feld.dezimalen)} ${feld.einheit}`
+  }
+  return String(m.wert)
+}
+
+/** "2026-12-18 14:05:09" → "18.12.2026 14:05:09" */
+export function formatZeit(z: string): string {
+  const [datum, zeit] = z.split(' ')
+  const [j, mo, t] = datum.split('-')
+  return `${t}.${mo}.${j} ${zeit}`
+}
+
+/** Kurze relative Angabe wie "vor 5 Min." / "vor 3 Std." / "vor 2 Tagen" */
+export function vorWann(z: string): string {
+  const d = new Date(z.replace(' ', 'T'))
+  const min = Math.round((Date.now() - d.getTime()) / 60000)
+  if (min < 1) return 'gerade eben'
+  if (min < 60) return `vor ${min} Min.`
+  const std = Math.round(min / 60)
+  if (std < 48) return `vor ${std} Std.`
+  return `vor ${Math.round(std / 24)} Tagen`
+}
+
+export function neueId(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}

@@ -1,0 +1,326 @@
+:root {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color-scheme: dark;
+  color: #e8e8e8;
+  background-color: #121212;
+
+  --akzent: #d9692a;
+  --akzent-hell: #f0a060;
+  --akzent-bg: #3a2418;
+  --akzent-text: #f5d0b0;
+  --rahmen: #3a3a3a;
+  --feld-bg: #1e1e1e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  background: #121212;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  padding: 1rem 1rem 5rem;
+  overflow-y: auto;
+}
+
+.loading {
+  padding: 2rem;
+  text-align: center;
+}
+
+h2 {
+  margin: 0.4rem 0 0;
+  font-size: 1.15rem;
+  color: var(--akzent-hell);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #bbb;
+}
+
+.form label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+input,
+select,
+textarea {
+  font-size: 1rem;
+  padding: 0.6rem;
+  border: 1px solid var(--rahmen);
+  border-radius: 8px;
+  font-family: inherit;
+  background: var(--feld-bg);
+  color: #e8e8e8;
+  min-width: 0;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #666;
+}
+
+button {
+  border-radius: 8px;
+  border: 1px solid var(--rahmen);
+  padding: 0.7rem 1rem;
+  font-size: 1rem;
+  background: var(--feld-bg);
+  color: #e8e8e8;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* --- Erfassen --- */
+
+.geraet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.feld {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.feld-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.feld-label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #bbb;
+}
+
+.zuletzt {
+  font-size: 0.75rem;
+  color: #888;
+  text-align: right;
+}
+
+.segmented {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.segmented button {
+  flex: 1;
+  padding: 0.6rem;
+}
+
+.segmented button.active {
+  background: var(--akzent);
+  border-color: var(--akzent);
+  color: #fff;
+}
+
+.zahl-eingabe {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.zahl-eingabe input {
+  flex: 1;
+  text-align: right;
+}
+
+.einheit {
+  width: 2.2rem;
+  color: #aaa;
+}
+
+.gelegentlich {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.gelegentlich summary {
+  cursor: pointer;
+  color: #aaa;
+  font-size: 0.9rem;
+  padding: 0.3rem 0;
+}
+
+.gelegentlich[open] summary {
+  margin-bottom: 0.6rem;
+}
+
+.gelegentlich .feld + .feld {
+  margin-top: 0.75rem;
+}
+
+.speichern-leiste {
+  position: sticky;
+  bottom: 0;
+  padding: 0.5rem 0;
+  background: #121212;
+}
+
+.speichern-leiste button {
+  width: 100%;
+}
+
+.meldung {
+  padding: 0.6rem;
+  background: var(--akzent-bg);
+  color: var(--akzent-text);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.meldung.fehler {
+  background: #3a1a1a;
+  color: #f0b0b0;
+}
+
+.hinweis {
+  color: #999;
+  font-size: 0.85rem;
+  margin: -0.4rem 0 0;
+}
+
+/* --- Verlauf --- */
+
+.filter-zeile,
+.knopf-zeile {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filter-zeile select,
+.knopf-zeile > * {
+  flex: 1;
+}
+
+.eintrag {
+  background: var(--feld-bg);
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+}
+
+.eintrag-zeit {
+  font-size: 0.8rem;
+  color: var(--akzent-hell);
+  margin-bottom: 0.2rem;
+}
+
+.eintrag-wert {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.eintrag-label {
+  flex: 1;
+  color: #bbb;
+}
+
+.eintrag-zahl {
+  font-variant-numeric: tabular-nums;
+}
+
+button.loeschen {
+  padding: 0.1rem 0.5rem;
+  border: none;
+  background: none;
+  color: #888;
+  font-size: 1.1rem;
+}
+
+/* --- Daten --- */
+
+.listen-zeile {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--feld-bg);
+  border-radius: 8px;
+  padding: 0.3rem 0.5rem 0.3rem 0.7rem;
+}
+
+.listen-zeile span {
+  flex: 1;
+}
+
+.listen-zeile button {
+  padding: 0.3rem 0.6rem;
+}
+
+/* --- Navigation --- */
+
+.tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  border-top: 1px solid #2a2a2a;
+  background: #1a1a1a;
+}
+
+.tabbar button {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  background: #1a1a1a;
+  color: #aaa;
+  padding: 0.9rem 0.1rem;
+  font-size: 0.85rem;
+}
+
+.tabbar button.active {
+  color: var(--akzent-hell);
+  font-weight: 700;
+}
