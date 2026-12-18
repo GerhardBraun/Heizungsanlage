@@ -9,7 +9,9 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 - *AL-KO Luftheizgerät:* Betriebsart (Komfort/Aus), Stufe (0/1/2), SUP-Temperatur min und max, Raumfühler, Vorlauf
 - *P5 Pellet Kessel:* Zustand (Liste), Temperatur, Sollansteuerung (%);
   gelegentlich: Abgastemperatur, Restsauerstoff (%), Rücklauftemperatur
-- *Pufferspeicher:* Ladezustand (Liste), Fühler A / E / H / J, Zustand (Liste)
+- *Pufferspeicher:* Ladezustand (%), Fühler A / H und E / J, Zustand (Liste)
+
+**Registerkarte Heizkreise:** Pfarrhaus Soll/Ist, Gemeindehaus Soll/Ist, Außentemperatur (°C)
 
 **Registerkarte Lauf:** Betriebsstunden, Brennerstarts, Gesamtverbrauch (t), Tageszähler (t), Vorrat (kg)
 – mit „Auffüllen“: eingetragen wird der Vorrat vor dem Auffüllen, zusätzlich gespeichert die Nachfüllmenge bis 95 kg;
@@ -31,13 +33,13 @@ Ausgenommen ist die Abgastemperatur: sie wird so übernommen, wie sie eingegeben
 Listen beim Antippen, Eingabefelder beim Verlassen (oder mit Enter). Ein neuer Wert innerhalb von
 20 Sekunden ersetzt frühere Einträge desselben Felds (Korrektur einer Fehleingabe). Der letzte Wert
 steht grau-kursiv im Feld bzw. ist als Knopf farbig markiert.
-Die Karte *Lauf* (mit Gottesdienst) sammelt die Eingaben und speichert sie erst mit „Speichern“.
+Die Karten *Heizkreise* und *Lauf* (mit Gottesdienst) sammeln die Eingaben und speichern sie erst mit „Speichern“.
 
 **Betriebsstunden** (eine Nachkommastelle) als Kurzeingabe: Ziffern ohne Komma zählen in Zehnteln und
 ersetzen die letzten Stellen des letzten Stands, mit Übertrag (letzter 1234,8: `5` → 1235,5,
 `47` → 1244,7); mit Komma gilt der Wert, wie er eingegeben ist.
 
-**Verlauf:** Grafik der Temperaturen je Bereich (AL-KO, P5, Puffer) über 24 Std. / 7 / 30 Tage / alles,
+**Verlauf:** Grafik der Temperaturen je Bereich (AL-KO, P5, Puffer, Heizkreise – dort Soll gestrichelt, Ist durchgezogen) über 24 Std. / 7 / 30 Tage / alles,
 mit Werten beim Antippen; darunter alle Einträge.
 
 Neue Größen werden in [`src/felder.ts`](src/felder.ts) ergänzt.

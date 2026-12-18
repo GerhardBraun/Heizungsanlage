@@ -40,6 +40,7 @@ interface Props {
 }
 
 const NEUER_EINTRAG = '__neu__'
+const AUFGEKLAPPT_KEY = 'heizung.aufgeklappt'
 
 /**
  * Karten mit „sofort“ (Messreihen) speichern jedes Feld beim Antippen bzw. Verlassen;
@@ -51,6 +52,23 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
   const [meldung, setMeldung] = useState('')
   const [fehler, setFehler] = useState<{ feld: string; text: string } | null>(null)
   const [blink, setBlink] = useState<string[]>([])
+  // aufgeklappte „Gelegentliche Messungen“ je Gruppe – bleibt beim Speichern und Neuladen erhalten
+  const [aufgeklappt, setAufgeklappt] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(AUFGEKLAPPT_KEY) ?? '[]')
+    } catch {
+      return []
+    }
+  })
+
+  function klappen(gruppeId: string, offen: boolean) {
+    setAufgeklappt((a) => {
+      if (offen === a.includes(gruppeId)) return a
+      const neu = offen ? [...a, gruppeId] : a.filter((x) => x !== gruppeId)
+      localStorage.setItem(AUFGEKLAPPT_KEY, JSON.stringify(neu))
+      return neu
+    })
+  }
 
   const sofort = ERFASSUNGS_TABS.find((t) => t.id === tab)?.sofort ?? false
   const { eingaben } = entwurf
@@ -446,13 +464,16 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
         const felder = felderDesTabs.filter((f) => f.gruppe === g.id)
         const regel = felder.filter((f) => !f.gelegentlich)
         const gelegentlich = felder.filter((f) => f.gelegentlich)
-        const offen = gelegentlich.some((f) => (eingaben[f.id] ?? '') !== '')
         return (
           <section key={g.id} className={g.tab ? 'geraet' : 'geraet ohne-rahmen'}>
             {g.tab && <h2>{g.name}</h2>}
             {bloecke(regel)}
             {gelegentlich.length > 0 && (
-              <details className="gelegentlich" open={offen || undefined}>
+              <details
+                className="gelegentlich"
+                open={aufgeklappt.includes(g.id)}
+                onToggle={(e) => klappen(g.id, e.currentTarget.open)}
+              >
                 <summary>Gelegentliche Messungen</summary>
                 {bloecke(gelegentlich)}
               </details>

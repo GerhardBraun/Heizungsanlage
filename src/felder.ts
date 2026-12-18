@@ -1,7 +1,7 @@
 // Definition aller erfassten Größen. Neue Größen werden hier ergänzt –
 // Formular, Verlauf und Export richten sich automatisch danach.
 
-export type TabId = 'geraete' | 'lauf'
+export type TabId = 'geraete' | 'heizkreise' | 'lauf'
 
 /**
  * sofort: jeder Wert wird beim Antippen bzw. Verlassen des Felds gespeichert (Messreihen);
@@ -9,10 +9,11 @@ export type TabId = 'geraete' | 'lauf'
  */
 export const ERFASSUNGS_TABS: { id: TabId; label: string; sofort: boolean }[] = [
   { id: 'geraete', label: 'Geräte', sofort: true },
+  { id: 'heizkreise', label: 'Heizkreise', sofort: false },
   { id: 'lauf', label: 'Lauf', sofort: false },
 ]
 
-export type GruppeId = 'alko' | 'p5' | 'puffer' | 'lauf' | 'gottesdienst' | 'notiz'
+export type GruppeId = 'alko' | 'p5' | 'puffer' | 'heizkreise' | 'lauf' | 'gottesdienst' | 'notiz'
 
 export interface Gruppe {
   id: GruppeId
@@ -27,6 +28,7 @@ export const GRUPPEN: Gruppe[] = [
   { id: 'alko', name: 'AL-KO Luftheizgerät', kurz: 'AL-KO', tab: 'geraete' },
   { id: 'p5', name: 'P5 Pellet Kessel', kurz: 'P5', tab: 'geraete' },
   { id: 'puffer', name: 'Pufferspeicher', kurz: 'Puffer', tab: 'geraete' },
+  { id: 'heizkreise', name: 'Heizkreise', kurz: 'Heizkreis', tab: 'heizkreise' },
   { id: 'lauf', name: 'Lauf', kurz: 'Lauf', tab: 'lauf' },
   { id: 'gottesdienst', name: 'Gottesdienst', kurz: 'Gottesdienst', tab: 'lauf' },
   { id: 'notiz', name: 'Freitext', kurz: 'Freitext', tab: null },
@@ -106,12 +108,18 @@ export const FELDER: Feld[] = [
   { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, gelegentlich: true },
   temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', true),
 
-  { id: 'puffer_ladezustand', gruppe: 'puffer', label: 'Ladezustand', typ: 'liste' },
+  { id: 'puffer_ladezustand', gruppe: 'puffer', label: 'Ladezustand', typ: 'zahl', einheit: '%', dezimalen: 0 },
   temp('puffer_a', 'puffer', 'Fühler A', false, 'A'),
   temp('puffer_e', 'puffer', 'Fühler E', false, 'E'),
   temp('puffer_h', 'puffer', 'Fühler H', false, 'H'),
   temp('puffer_j', 'puffer', 'Fühler J', false, 'J'),
   { id: 'puffer_zustand', gruppe: 'puffer', label: 'Zustand', typ: 'liste' },
+
+  temp('hk_pfarrhaus_soll', 'heizkreise', 'Pfarrhaus Soll', false, 'Soll'),
+  temp('hk_pfarrhaus_ist', 'heizkreise', 'Pfarrhaus Ist', false, 'Ist'),
+  temp('hk_gemeindehaus_soll', 'heizkreise', 'Gemeindehaus Soll', false, 'Soll'),
+  temp('hk_gemeindehaus_ist', 'heizkreise', 'Gemeindehaus Ist', false, 'Ist'),
+  temp('hk_aussen', 'heizkreise', 'Außentemperatur'),
 
   { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 1, fortlaufend: true },
   { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0 },
@@ -140,6 +148,8 @@ export const ZEILEN: { label: string; felder: string[] }[] = [
   { label: 'SUP-Temperatur', felder: ['alko_sup_min', 'alko_sup_max'] },
   { label: 'Fühler', felder: ['puffer_a', 'puffer_h'] },
   { label: '', felder: ['puffer_e', 'puffer_j'] },
+  { label: 'Pfarrhaus', felder: ['hk_pfarrhaus_soll', 'hk_pfarrhaus_ist'] },
+  { label: 'Gemeindehaus', felder: ['hk_gemeindehaus_soll', 'hk_gemeindehaus_ist'] },
 ]
 
 /** Zeitraum, in dem ein neuer Wert frühere Einträge desselben Felds ersetzt (Fehlerkorrektur) */

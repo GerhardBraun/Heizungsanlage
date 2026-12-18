@@ -13,6 +13,18 @@ import type { Messwert } from '../types'
 const SERIEN_FARBEN = ['#338ced', '#e76624', '#00a888', '#d28e05']
 const STRICHELUNG = [undefined, undefined, undefined, '6 4']
 
+/**
+ * Heizkreise: je Haus eine Farbe, Soll gestrichelt, Ist durchgezogen – so bleiben es drei Farben
+ * (die ersten drei bestehen die Prüfung auch für alle Paare).
+ */
+const EIGENER_STIL: Record<string, { farbe: number; strich?: string }> = {
+  hk_pfarrhaus_soll: { farbe: 0, strich: '6 4' },
+  hk_pfarrhaus_ist: { farbe: 0 },
+  hk_gemeindehaus_soll: { farbe: 1, strich: '6 4' },
+  hk_gemeindehaus_ist: { farbe: 1 },
+  hk_aussen: { farbe: 2 },
+}
+
 const KURZNAME: Record<string, string> = {
   alko_sup_min: 'SUP min',
   alko_sup_max: 'SUP max',
@@ -25,6 +37,11 @@ const KURZNAME: Record<string, string> = {
   puffer_e: 'E',
   puffer_h: 'H',
   puffer_j: 'J',
+  hk_pfarrhaus_soll: 'Pfarrh. Soll',
+  hk_pfarrhaus_ist: 'Pfarrh. Ist',
+  hk_gemeindehaus_soll: 'Gem.h. Soll',
+  hk_gemeindehaus_ist: 'Gem.h. Ist',
+  hk_aussen: 'Außen',
 }
 
 const ZEITRAEUME = [
@@ -39,7 +56,7 @@ const TAG = 24 * STUNDE
 const X_SCHRITTE = [STUNDE, 3 * STUNDE, 6 * STUNDE, 12 * STUNDE, TAG, 2 * TAG, 7 * TAG, 14 * TAG, 30 * TAG]
 
 const HOEHE = 230
-const RAND = { links: 34, rechts: 62, oben: 10, unten: 22 }
+const RAND = { links: 34, rechts: 74, oben: 10, unten: 22 }
 
 interface Punkt {
   t: number
@@ -120,8 +137,8 @@ export default function TempGrafik({ messwerte }: { messwerte: Messwert[] }) {
 
   const serien: Serie[] = temperaturFelder(bereich).map((feld, i) => ({
         feld,
-        farbe: SERIEN_FARBEN[i % SERIEN_FARBEN.length],
-        strich: STRICHELUNG[i],
+        farbe: SERIEN_FARBEN[EIGENER_STIL[feld.id]?.farbe ?? i % SERIEN_FARBEN.length],
+        strich: EIGENER_STIL[feld.id] ? EIGENER_STIL[feld.id].strich : STRICHELUNG[i],
         name: KURZNAME[feld.id] ?? feld.label,
         punkte: messwerte
           .filter((m) => m.feld === feld.id && typeof m.wert === 'number')

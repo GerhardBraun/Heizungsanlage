@@ -3,7 +3,7 @@ import Daten from './components/Daten'
 import Erfassen from './components/Erfassen'
 import Verlauf from './components/Verlauf'
 import { ERFASSUNGS_TABS, KORREKTUR_SEKUNDEN, type TabId } from './felder'
-import { zeitMs, zeitstempel } from './format'
+import { parseZahl, zeitMs, zeitstempel } from './format'
 import { loadListen, loadMesswerte, saveListen, saveMesswerte } from './storage'
 import { LEERER_ENTWURF, type Entwurf, type Listen, type Messwert } from './types'
 
@@ -34,7 +34,17 @@ export default function App() {
 
   useEffect(() => {
     ;(async () => {
-      const [m, l] = await Promise.all([loadMesswerte(), loadListen()])
+      const [geladen, l] = await Promise.all([loadMesswerte(), loadListen()])
+      // Ladezustand war früher ein Listenfeld (Text) – Zahlen wie „75“ oder „75 %“ übernehmen
+      let geaendert = false
+      const m = geladen.map((x) => {
+        if (x.feld !== 'puffer_ladezustand' || typeof x.wert !== 'string') return x
+        const n = parseZahl(x.wert.replace('%', ''))
+        if (n === null) return x
+        geaendert = true
+        return { ...x, wert: n }
+      })
+      if (geaendert) await saveMesswerte(m)
       setMesswerte(m)
       setListen(l)
       setLoaded(true)
