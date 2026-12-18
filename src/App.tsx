@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import Daten from './components/Daten'
 import Erfassen from './components/Erfassen'
 import Verlauf from './components/Verlauf'
-import { ERFASSUNGS_TABS, type TabId } from './felder'
+import { ERFASSUNGS_TABS, KORREKTUR_SEKUNDEN, type TabId } from './felder'
+import { zeitMs } from './format'
 import { loadListen, loadMesswerte, saveListen, saveMesswerte } from './storage'
 import { LEERER_ENTWURF, type Entwurf, type Listen, type Messwert } from './types'
 
@@ -47,13 +48,33 @@ export default function App() {
 
   // Stand immer frisch aus IndexedDB lesen, damit kurz aufeinanderfolgende
   // Speichervorgänge sich nicht gegenseitig überschreiben.
-  async function addMesswerte(neue: Messwert[], neueListeneintraege: Listen) {
-    const updated = [...(await loadMesswerte()), ...neue]
+  // 20-Sekunden-Regel: ein neuer Wert ersetzt Einträge desselben Felds aus den
+  // KORREKTUR_SEKUNDEN davor – er gilt als Korrektur einer Fehleingabe.
+  async function addMesswerte(neue: Messwert[], neueListeneintraege: Listen): Promise<number> {
+    const aktuell = await loadMesswerte()
+    const ersetzt = new Set<string>()
+    for (const n of neue) {
+      const t = zeitMs(n.zeit)
+      for (const m of aktuell) {
+        const d = t - zeitMs(m.zeit)
+        if (m.feld === n.feld && d >= 0 && d <= KORREKTUR_SEKUNDEN * 1000) {
+          ersetzt.add(m.id)
+          // mit einem ersetzten Vorrat auch dessen Nachfüllmenge
+          if (m.feld === 'lauf_vorrat') {
+            aktuell
+              .filter((x) => x.feld === 'lauf_nachgefuellt' && x.zeit === m.zeit)
+              .forEach((x) => ersetzt.add(x.id))
+          }
+        }
+      }
+    }
+    const updated = [...aktuell.filter((m) => !ersetzt.has(m.id)), ...neue]
     await saveMesswerte(updated)
     setMesswerte(updated)
     if (Object.keys(neueListeneintraege).length) {
       await updateListen(listenZusammenfuehren(await loadListen(), neueListeneintraege))
     }
+    return ersetzt.size
   }
 
   async function deleteMesswerte(ids: string[]) {
@@ -89,6 +110,7 @@ export default function App() {
             entwurf={entwurf}
             onEntwurfChange={setEntwurf}
             onSave={addMesswerte}
+            onDelete={deleteMesswerte}
           />
         )}
         {tab === 'verlauf' && <Verlauf messwerte={messwerte} onDelete={deleteMesswerte} />}

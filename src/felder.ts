@@ -35,6 +35,8 @@ interface FeldBasis {
   id: string
   gruppe: GruppeId
   label: string
+  /** Kurzbeschriftung, wenn das Feld mit anderen in einer Zeile steht (siehe ZEILEN) */
+  kurz?: string
   /** nur gelegentlich gemessen – im Formular eingeklappt */
   gelegentlich?: boolean
   /** wird nicht eingegeben, sondern beim Speichern berechnet */
@@ -58,6 +60,11 @@ export interface ZahlFeld extends FeldBasis {
   dezimalen?: number
   /** Eingabe ohne Komma wird durch 10 geteilt (141 → 14,1); Plausibilitätsgrenze 100 */
   zehntel?: boolean
+  /**
+   * fortlaufender Zählerstand: kürzere Eingabe ersetzt nur die letzten Stellen des
+   * letzten Werts, mit Übertrag (letzter 12348, Eingabe 5 → 12355, Eingabe 2 → 12352)
+   */
+  fortlaufend?: boolean
 }
 
 export interface TextFeld extends FeldBasis {
@@ -66,10 +73,11 @@ export interface TextFeld extends FeldBasis {
 
 export type Feld = AuswahlFeld | ListenFeld | ZahlFeld | TextFeld
 
-const temp = (id: string, gruppe: GruppeId, label: string, gelegentlich?: boolean): ZahlFeld => ({
+const temp = (id: string, gruppe: GruppeId, label: string, gelegentlich?: boolean, kurz?: string): ZahlFeld => ({
   id,
   gruppe,
   label,
+  kurz,
   typ: 'zahl',
   einheit: '°C',
   dezimalen: 1,
@@ -80,8 +88,8 @@ const temp = (id: string, gruppe: GruppeId, label: string, gelegentlich?: boolea
 export const FELDER: Feld[] = [
   { id: 'alko_betriebsart', gruppe: 'alko', label: 'Betriebsart', typ: 'auswahl', optionen: ['Komfort', 'Aus'] },
   { id: 'alko_stufe', gruppe: 'alko', label: 'Stufe', typ: 'auswahl', optionen: ['0', '1', '2'] },
-  temp('alko_sup_min', 'alko', 'SUP-Temperatur min'),
-  temp('alko_sup_max', 'alko', 'SUP-Temperatur max'),
+  temp('alko_sup_min', 'alko', 'SUP-Temperatur min', false, 'min'),
+  temp('alko_sup_max', 'alko', 'SUP-Temperatur max', false, 'max'),
   temp('alko_raumfuehler', 'alko', 'Raumfühler'),
   temp('alko_vorlauf', 'alko', 'Vorlauf'),
 
@@ -94,13 +102,13 @@ export const FELDER: Feld[] = [
   temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', true),
 
   { id: 'puffer_ladezustand', gruppe: 'puffer', label: 'Ladezustand', typ: 'liste' },
-  temp('puffer_a', 'puffer', 'Fühler A'),
-  temp('puffer_e', 'puffer', 'Fühler E'),
-  temp('puffer_h', 'puffer', 'Fühler H'),
-  temp('puffer_j', 'puffer', 'Fühler J'),
+  temp('puffer_a', 'puffer', 'Fühler A', false, 'A'),
+  temp('puffer_e', 'puffer', 'Fühler E', false, 'E'),
+  temp('puffer_h', 'puffer', 'Fühler H', false, 'H'),
+  temp('puffer_j', 'puffer', 'Fühler J', false, 'J'),
   { id: 'puffer_zustand', gruppe: 'puffer', label: 'Zustand', typ: 'liste' },
 
-  { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 0 },
+  { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 0, fortlaufend: true },
   { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0 },
   { id: 'lauf_gesamtverbrauch', gruppe: 'lauf', label: 'Gesamtverbrauch', typ: 'zahl', einheit: 't' },
   { id: 'lauf_tageszaehler', gruppe: 'lauf', label: 'Tageszähler', typ: 'zahl', einheit: 't' },
@@ -119,6 +127,19 @@ export const FELDER: Feld[] = [
   { id: 'notiz', gruppe: 'notiz', label: 'Freitext', typ: 'text' },
 ]
 
+/**
+ * Felder, die im Formular gemeinsam in einer Zeile stehen. Die Zeile erscheint an der Stelle
+ * ihres ersten Felds in FELDER; die Reihenfolge in FELDER bestimmt weiter Verlauf und Export.
+ */
+export const ZEILEN: { label: string; felder: string[] }[] = [
+  { label: 'SUP-Temperatur', felder: ['alko_sup_min', 'alko_sup_max'] },
+  { label: 'Fühler', felder: ['puffer_a', 'puffer_h'] },
+  { label: '', felder: ['puffer_e', 'puffer_j'] },
+]
+
+/** Zeitraum, in dem ein neuer Wert frühere Einträge desselben Felds ersetzt (Fehlerkorrektur) */
+export const KORREKTUR_SEKUNDEN = 20
+
 export const FELD_NACH_ID: Record<string, Feld> = Object.fromEntries(FELDER.map((f) => [f.id, f]))
 
 export const LISTEN_FELDER = FELDER.filter((f): f is ListenFeld => f.typ === 'liste')
@@ -133,7 +154,7 @@ export function feldTitel(f: Feld): string {
 }
 
 /** Temperaturfelder mit ÷10-Regel: Eingabe ohne Komma wird durch 10 geteilt (141 → 14,1) */
-export function istTemperatur(f: Feld): f is ZahlFeld {
+export function istTemperatur(f: Feld): boolean {
   return f.typ === 'zahl' && f.zehntel === true
 }
 

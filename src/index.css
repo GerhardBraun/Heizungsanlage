@@ -297,15 +297,98 @@ textarea {
   margin-top: 0.4rem;
 }
 
-.speichern-leiste {
+.status-leiste {
   position: sticky;
   bottom: 0;
-  padding: 0.5rem 0;
+  min-height: 2.6rem;
+  padding: 0.3rem 0;
   background: #121212;
 }
 
-.speichern-leiste button {
-  width: 100%;
+.status-leiste .meldung {
+  padding: 0.45rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+/* letzter gespeicherter Wert: grau-kursiv im Feld */
+.feld-eingabe input::placeholder,
+.feld-eingabe textarea::placeholder {
+  color: #8a8a8a;
+  font-style: italic;
+}
+
+.feld-eingabe select.leer {
+  color: #8a8a8a;
+  font-style: italic;
+}
+
+.feld-eingabe select option {
+  color: #e8e8e8;
+  font-style: normal;
+}
+
+/* kurzes Aufleuchten nach dem Speichern */
+@keyframes gespeichert {
+  from {
+    box-shadow: 0 0 0 2px #4caf50;
+  }
+  to {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
+.feld-eingabe .gespeichert,
+.feld-eingabe .segmented.gespeichert button.active {
+  animation: gespeichert 1.2s ease-out;
+}
+
+.feld-eingabe .ungueltig {
+  border-color: #d05050;
+}
+
+.fehler-klein {
+  font-size: 0.75rem;
+  color: #f0a0a0;
+  padding-left: 8.1rem;
+}
+
+/* mehrere Felder in einer Zeile */
+.feld-eingabe.mehrfach {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.teilfeld {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.teil-label {
+  font-size: 0.8rem;
+  color: #aaa;
+  min-width: 0.9rem;
+}
+
+.teilfeld .zahl-eingabe {
+  flex: 1;
+  min-width: 0;
+  gap: 0.25rem;
+}
+
+.teilfeld .zahl-eingabe > input {
+  min-width: 2.5rem;
+}
+
+.teilfeld .einheit {
+  width: auto;
+  font-size: 0.8rem;
+}
+
+.teilfeld .vorschau {
+  display: none;
 }
 
 .meldung {

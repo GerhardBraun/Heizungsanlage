@@ -34,11 +34,28 @@ export function parseZahl(text: string): number | null {
  * Eingabe eines Zahlfelds auslegen. Temperaturen haben immer eine Nachkommastelle:
  * ohne Komma eingegeben wird durch 10 geteilt (141 → 14,1; 150 → 15,0).
  */
-export function parseFeldZahl(feld: ZahlFeld, text: string): number | null {
+export function parseFeldZahl(feld: ZahlFeld, text: string, letzter?: number): number | null {
   const n = parseZahl(text)
   if (n === null) return null
-  if (istTemperatur(feld) && !/[.,]/.test(text)) return n / 10
+  const ohneKomma = !/[.,]/.test(text)
+  if (istTemperatur(feld) && ohneKomma) return n / 10
+  if (feld.fortlaufend && ohneKomma && letzter !== undefined) return zaehlerstand(text.trim(), letzter)
   return n
+}
+
+/**
+ * Kurzeingabe eines Zählerstands: weniger Ziffern als der letzte Stand ersetzen dessen
+ * letzte Stellen; liegt das Ergebnis darunter, gilt der Übertrag auf die nächste Stelle.
+ * Beispiel letzter 12348: "5" → 12355, "2" → 12352, "47" → 12447, "12400" → 12400
+ */
+export function zaehlerstand(ziffern: string, letzter: number): number {
+  const n = Number(ziffern)
+  const stellen = ziffern.length
+  if (!/^\d+$/.test(ziffern) || stellen >= String(Math.trunc(letzter)).length) return n
+  const schritt = 10 ** stellen
+  let kandidat = Math.floor(letzter / schritt) * schritt + n
+  if (kandidat < letzter) kandidat += schritt
+  return kandidat
 }
 
 /** dezimalen fest oder – ohne Angabe – wie eingegeben, höchstens 3 */
@@ -71,9 +88,12 @@ export function formatZeit(z: string): string {
 }
 
 /** Kurze relative Angabe wie "vor 5 Min." / "vor 3 Std." / "vor 2 Tagen" */
+export function zeitMs(z: string): number {
+  return new Date(z.replace(' ', 'T')).getTime()
+}
+
 export function vorWann(z: string): string {
-  const d = new Date(z.replace(' ', 'T'))
-  const min = Math.round((Date.now() - d.getTime()) / 60000)
+  const min = Math.round((Date.now() - zeitMs(z)) / 60000)
   if (min < 1) return 'gerade eben'
   if (min < 60) return `vor ${min} Min.`
   const std = Math.round(min / 60)
