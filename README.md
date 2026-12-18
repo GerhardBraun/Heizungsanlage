@@ -44,7 +44,11 @@ Neue Größen werden in [`src/felder.ts`](src/felder.ts) ergänzt.
 
 ## Daten
 
-- **Export:** CSV für Excel (Semikolon, Dezimalkomma; eine Zeile je Zeitstempel, eine Spalte je Größe)
+- **Export:** CSV (Semikolon, Dezimalkomma; eine Zeile je Zeitstempel, eine Spalte je Größe), nach
+  Datenpaketen auswählbar: Werte mit weniger als 90 Minuten Abstand bilden ein Paket („Do 17.12. morgens“,
+  „15:00–19:00“, „abends“). „An App teilen …“ öffnet das Teilen-Menü des Handys (z. B. zur Claude-App),
+  „Herunterladen“ speichert die Datei. Exportierte Werte werden markiert; vollständig exportierte Pakete
+  lassen sich löschen.
 - **Sicherung/Übertragung:** JSON-Datei oder Text; beim Einlesen wird zusammengeführt
 
 ## Entwicklung

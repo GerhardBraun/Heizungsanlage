@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
-import { FELDER, LISTEN_FELDER, feldTitel, type ListenFeld } from '../felder'
-import { formatZahl, zeitstempel } from '../format'
+import { herunterladen } from '../csv'
+import { LISTEN_FELDER, feldTitel, type ListenFeld } from '../felder'
+import { zeitstempel } from '../format'
+import Export from './Export'
 import { gleicherEintrag, korrekturFrage, korrigierterEintrag } from '../tippfehler'
 import type { Listen, Messwert } from '../types'
 
@@ -10,45 +12,19 @@ interface Props {
   onImport: (messwerte: Messwert[], listen: Listen) => Promise<{ neu: number }>
   onListenChange: (listen: Listen) => Promise<void>
   onListenKorrektur: (feldId: string, alt: string, neu: string) => Promise<number>
+  onExportiert: (ids: string[]) => Promise<void>
+  onDelete: (ids: string[]) => Promise<void>
 }
 
-function csvZelle(s: string): string {
-  return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
-}
-
-/** Tabelle für Excel: eine Zeile je Zeitstempel, eine Spalte je Größe */
-function erzeugeCsv(messwerte: Messwert[]): string {
-  const kopf = [
-    'Zeitstempel',
-    ...FELDER.map((f) => `${feldTitel(f).replace(' · ', ' ')}${f.typ === 'zahl' && f.einheit ? ` [${f.einheit}]` : ''}`),
-  ]
-  const zeilen = new Map<string, Record<string, string>>()
-  for (const m of messwerte) {
-    const f = FELDER.find((x) => x.id === m.feld)
-    const zeile = zeilen.get(m.zeit) ?? {}
-    zeile[m.feld] =
-      f?.typ === 'zahl' && typeof m.wert === 'number'
-        ? formatZahl(m.wert, f.dezimalen).replace(/\./g, '')
-        : String(m.wert)
-    zeilen.set(m.zeit, zeile)
-  }
-  const rows = [...zeilen.entries()]
-    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
-    .map(([zeit, werte]) => [zeit, ...FELDER.map((f) => werte[f.id] ?? '')])
-  return [kopf, ...rows].map((r) => r.map(csvZelle).join(';')).join('\r\n')
-}
-
-function herunterladen(inhalt: string, name: string, typ: string) {
-  const blob = new Blob([inhalt], { type: typ })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
-export default function Daten({ messwerte, listen, onImport, onListenChange, onListenKorrektur }: Props) {
+export default function Daten({
+  messwerte,
+  listen,
+  onImport,
+  onListenChange,
+  onListenKorrektur,
+  onExportiert,
+  onDelete,
+}: Props) {
   const [importText, setImportText] = useState('')
   const [meldung, setMeldung] = useState('')
 
@@ -97,16 +73,8 @@ export default function Daten({ messwerte, listen, onImport, onListenChange, onL
 
   return (
     <div className="form">
-      <h2>Export</h2>
-      <p className="hinweis">{messwerte.length} Werte gespeichert.</p>
-      <button
-        type="button"
-        className="primary"
-        disabled={!messwerte.length}
-        onClick={() => herunterladen('\uFEFF' + erzeugeCsv(messwerte), `Heizung_${dateiDatum}.csv`, 'text/csv;charset=utf-8')}
-      >
-        Tabelle für Excel (CSV) herunterladen
-      </button>
+      <h2>Export (CSV)</h2>
+      <Export messwerte={messwerte} onExportiert={onExportiert} onDelete={onDelete} />
 
       <h2>Sicherung &amp; Übertragung</h2>
       <p className="hinweis">

@@ -3,7 +3,7 @@ import Daten from './components/Daten'
 import Erfassen from './components/Erfassen'
 import Verlauf from './components/Verlauf'
 import { ERFASSUNGS_TABS, KORREKTUR_SEKUNDEN, type TabId } from './felder'
-import { zeitMs } from './format'
+import { zeitMs, zeitstempel } from './format'
 import { loadListen, loadMesswerte, saveListen, saveMesswerte } from './storage'
 import { LEERER_ENTWURF, type Entwurf, type Listen, type Messwert } from './types'
 
@@ -96,6 +96,14 @@ export default function App() {
     return anzahl
   }
 
+  async function markiereExportiert(ids: string[]) {
+    const menge = new Set(ids)
+    const zeit = zeitstempel()
+    const updated = (await loadMesswerte()).map((m) => (menge.has(m.id) ? { ...m, exportiert: zeit } : m))
+    await saveMesswerte(updated)
+    setMesswerte(updated)
+  }
+
   async function deleteMesswerte(ids: string[]) {
     const updated = (await loadMesswerte()).filter((m) => !ids.includes(m.id))
     await saveMesswerte(updated)
@@ -134,7 +142,15 @@ export default function App() {
         )}
         {tab === 'verlauf' && <Verlauf messwerte={messwerte} onDelete={deleteMesswerte} />}
         {tab === 'daten' && (
-          <Daten messwerte={messwerte} listen={listen} onImport={importDaten} onListenChange={updateListen} onListenKorrektur={korrigiereListeneintrag} />
+          <Daten
+            messwerte={messwerte}
+            listen={listen}
+            onImport={importDaten}
+            onListenChange={updateListen}
+            onListenKorrektur={korrigiereListeneintrag}
+            onExportiert={markiereExportiert}
+            onDelete={deleteMesswerte}
+          />
         )}
       </main>
       <nav className="tabbar">

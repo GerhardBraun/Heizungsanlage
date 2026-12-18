@@ -6,6 +6,8 @@ export interface Messwert {
   feld: string
   /** Zahl bei Zahlfeldern, Text bei Auswahl-, Listen- und Textfeldern */
   wert: number | string
+  /** Zeitstempel des letzten Exports (CSV geteilt oder heruntergeladen) */
+  exportiert?: string
 }
 
 /** Auswahllisten, die im Gebrauch erweitert werden – je Listenfeld (id aus FELDER) */

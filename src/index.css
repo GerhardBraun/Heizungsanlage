@@ -662,3 +662,70 @@ button.loeschen {
   padding-left: 0.6rem;
   font-variant-numeric: tabular-nums;
 }
+
+/* --- Export nach Paketen --- */
+
+.export {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.paket-kopf,
+.paket-zeile {
+  display: grid;
+  grid-template-columns: 1fr 3.4rem 3.4rem;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.paket-kopf {
+  font-size: 0.75rem;
+  color: #999;
+  text-align: center;
+  margin-bottom: -0.3rem;
+}
+
+.paket-zeile {
+  padding: 0.25rem 0;
+}
+
+.paket-zeile.neuer-tag {
+  border-top: 1px solid #2a2a2a;
+  padding-top: 0.45rem;
+}
+
+.paket-zeile input[type='checkbox'] {
+  justify-self: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0;
+}
+
+.paket-zeile input[type='checkbox']:disabled {
+  opacity: 0.25;
+}
+
+.paket-info {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  column-gap: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.paket-tag {
+  grid-row: span 2;
+  color: var(--akzent-hell);
+  font-weight: 600;
+}
+
+.paket-meta {
+  font-size: 0.72rem;
+  color: #888;
+}
+
+button.gefahr {
+  background: #5a1f1f;
+  border-color: #8a3030;
+  color: #f5d0d0;
+}
