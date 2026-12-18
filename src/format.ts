@@ -39,14 +39,19 @@ export function parseFeldZahl(feld: ZahlFeld, text: string, letzter?: number): n
   if (n === null) return null
   const ohneKomma = !/[.,]/.test(text)
   if (istTemperatur(feld) && ohneKomma) return n / 10
-  if (feld.fortlaufend && ohneKomma && letzter !== undefined) return zaehlerstand(text.trim(), letzter)
+  if (feld.fortlaufend && ohneKomma) {
+    // Ziffern ohne Komma zählen in der letzten Stelle (bei 1 Nachkommastelle: Zehntel)
+    const faktor = 10 ** (feld.dezimalen ?? 0)
+    if (letzter === undefined) return n / faktor
+    return zaehlerstand(text.trim(), Math.round(letzter * faktor)) / faktor
+  }
   return n
 }
 
 /**
- * Kurzeingabe eines Zählerstands: weniger Ziffern als der letzte Stand ersetzen dessen
- * letzte Stellen; liegt das Ergebnis darunter, gilt der Übertrag auf die nächste Stelle.
- * Beispiel letzter 12348: "5" → 12355, "2" → 12352, "47" → 12447, "12400" → 12400
+ * Kurzeingabe eines Zählerstands (ganzzahlig, in Einheiten der letzten Stelle): weniger Ziffern
+ * als der letzte Stand ersetzen dessen letzte Stellen; liegt das Ergebnis darunter, gilt der
+ * Übertrag auf die nächste Stelle. Letzter 12348: "5" → 12355, "2" → 12352, "47" → 12447
  */
 export function zaehlerstand(ziffern: string, letzter: number): number {
   const n = Number(ziffern)

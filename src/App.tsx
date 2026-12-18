@@ -110,7 +110,6 @@ export default function App() {
             entwurf={entwurf}
             onEntwurfChange={setEntwurf}
             onSave={addMesswerte}
-            onDelete={deleteMesswerte}
           />
         )}
         {tab === 'verlauf' && <Verlauf messwerte={messwerte} onDelete={deleteMesswerte} />}

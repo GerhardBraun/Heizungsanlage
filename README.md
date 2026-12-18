@@ -23,13 +23,18 @@ Temperaturen haben immer eine Nachkommastelle: ohne Komma eingegeben wird durch 
 (`141` → 14,1 °C, `150` → 15,0 °C). Werte über 100 °C werden nur nach Rückfrage gespeichert.
 Ausgenommen ist die Abgastemperatur: sie wird so übernommen, wie sie eingegeben wird.
 
-**Speichern:** Jeder Wert wird sofort gespeichert – Knöpfe und Listen beim Antippen, Eingabefelder
-beim Verlassen (oder mit Enter). Ein neuer Wert innerhalb von 20 Sekunden ersetzt frühere Einträge
-desselben Felds (Korrektur einer Fehleingabe). Der letzte Wert steht grau-kursiv im Feld bzw. ist
-als Knopf farbig markiert.
+**Speichern:** Auf der Karte *Geräte* (Messreihen) wird jeder Wert sofort gespeichert – Knöpfe und
+Listen beim Antippen, Eingabefelder beim Verlassen (oder mit Enter). Ein neuer Wert innerhalb von
+20 Sekunden ersetzt frühere Einträge desselben Felds (Korrektur einer Fehleingabe). Der letzte Wert
+steht grau-kursiv im Feld bzw. ist als Knopf farbig markiert.
+Die Karte *Lauf* (mit Gottesdienst) sammelt die Eingaben und speichert sie erst mit „Speichern“.
 
-**Betriebsstunden** als Kurzeingabe: weniger Ziffern ersetzen die letzten Stellen des letzten Stands,
-mit Übertrag (letzter 12348: `5` → 12355, `47` → 12447).
+**Betriebsstunden** (eine Nachkommastelle) als Kurzeingabe: Ziffern ohne Komma zählen in Zehnteln und
+ersetzen die letzten Stellen des letzten Stands, mit Übertrag (letzter 1234,8: `5` → 1235,5,
+`47` → 1244,7); mit Komma gilt der Wert, wie er eingegeben ist.
+
+**Verlauf:** Grafik der Temperaturen je Bereich (AL-KO, P5, Puffer) über 24 Std. / 7 / 30 Tage / alles,
+mit Werten beim Antippen; darunter alle Einträge.
 
 Neue Größen werden in [`src/felder.ts`](src/felder.ts) ergänzt.
 

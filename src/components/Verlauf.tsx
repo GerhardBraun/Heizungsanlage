@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { FELD_NACH_ID, FELDER, GRUPPEN, feldTitel, type GruppeId } from '../felder'
 import { formatWert, formatZeit } from '../format'
+import TempGrafik from './TempGrafik'
 import type { Messwert } from '../types'
 
 interface Props {
@@ -54,7 +55,10 @@ export default function Verlauf({ messwerte, onDelete }: Props) {
 
   return (
     <div className="form">
-      <h2>Verlauf</h2>
+      <h2>Temperaturen</h2>
+      <TempGrafik messwerte={messwerte} />
+
+      <h2>Alle Einträge</h2>
       <div className="filter-zeile">
         <select
           value={geraet}

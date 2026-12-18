@@ -3,9 +3,13 @@
 
 export type TabId = 'geraete' | 'lauf'
 
-export const ERFASSUNGS_TABS: { id: TabId; label: string }[] = [
-  { id: 'geraete', label: 'Geräte' },
-  { id: 'lauf', label: 'Lauf' },
+/**
+ * sofort: jeder Wert wird beim Antippen bzw. Verlassen des Felds gespeichert (Messreihen);
+ * sonst sammelt die Karte die Eingaben und speichert sie erst mit dem Knopf „Speichern“.
+ */
+export const ERFASSUNGS_TABS: { id: TabId; label: string; sofort: boolean }[] = [
+  { id: 'geraete', label: 'Geräte', sofort: true },
+  { id: 'lauf', label: 'Lauf', sofort: false },
 ]
 
 export type GruppeId = 'alko' | 'p5' | 'puffer' | 'lauf' | 'gottesdienst' | 'notiz'
@@ -62,7 +66,8 @@ export interface ZahlFeld extends FeldBasis {
   zehntel?: boolean
   /**
    * fortlaufender Zählerstand: kürzere Eingabe ersetzt nur die letzten Stellen des
-   * letzten Werts, mit Übertrag (letzter 12348, Eingabe 5 → 12355, Eingabe 2 → 12352)
+   * letzten Werts, mit Übertrag. Ohne Komma zählen die Ziffern in der letzten Stelle
+   * (bei 1 Nachkommastelle: Zehntel): letzter 1234,8 → „5“ = 1235,5; „47“ = 1234,7 → 1244,7
    */
   fortlaufend?: boolean
 }
@@ -108,7 +113,7 @@ export const FELDER: Feld[] = [
   temp('puffer_j', 'puffer', 'Fühler J', false, 'J'),
   { id: 'puffer_zustand', gruppe: 'puffer', label: 'Zustand', typ: 'liste' },
 
-  { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 0, fortlaufend: true },
+  { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 1, fortlaufend: true },
   { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0 },
   { id: 'lauf_gesamtverbrauch', gruppe: 'lauf', label: 'Gesamtverbrauch', typ: 'zahl', einheit: 't' },
   { id: 'lauf_tageszaehler', gruppe: 'lauf', label: 'Tageszähler', typ: 'zahl', einheit: 't' },

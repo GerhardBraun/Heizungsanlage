@@ -209,6 +209,11 @@ button.primary {
   white-space: nowrap;
 }
 
+.segmented button.zuletzt {
+  border-color: var(--akzent);
+  color: var(--akzent-hell);
+}
+
 .segmented button.active {
   background: var(--akzent);
   border-color: var(--akzent);
@@ -303,6 +308,9 @@ textarea {
   min-height: 2.6rem;
   padding: 0.3rem 0;
   background: #121212;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
 .status-leiste .meldung {
@@ -531,4 +539,126 @@ button.loeschen {
 .tabbar button.active {
   color: var(--akzent-hell);
   font-weight: 700;
+}
+
+/* --- Grafik (Verlauf) --- */
+
+.grafik {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.grafik-filter {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.grafik-filter .segmented {
+  flex: 1;
+}
+
+.segmented.klein button {
+  padding: 0.35rem 0.4rem;
+  font-size: 0.85rem;
+}
+
+.grafik-filter select {
+  padding: 0.35rem 0.4rem;
+  font-size: 0.85rem;
+}
+
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+}
+
+.legende button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0;
+  border: none;
+  background: none;
+  color: #ccc;
+  font-size: 0.8rem;
+}
+
+.legende button.aus {
+  color: #666;
+  text-decoration: line-through;
+}
+
+.legende button.aus svg {
+  opacity: 0.3;
+}
+
+.leer-hinweis {
+  color: #666;
+}
+
+.grafik-flaeche {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.grafik-leer {
+  margin: 1rem 0;
+  text-align: center;
+}
+
+.grafik svg .raster {
+  stroke: #2a2a2a;
+  stroke-width: 1;
+}
+
+.grafik svg .achse {
+  fill: #8a8a8a;
+  font-size: 10px;
+}
+
+.grafik svg .endlabel {
+  fill: #ccc;
+  font-size: 11px;
+}
+
+.grafik svg .punkt {
+  stroke: #121212;
+  stroke-width: 2;
+}
+
+.grafik svg .fadenkreuz {
+  stroke: #777;
+  stroke-width: 1;
+}
+
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: #1f1f1f;
+  border: 1px solid #3a3a3a;
+  border-radius: 6px;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.78rem;
+  color: #e8e8e8;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.tooltip-zeit {
+  color: #aaa;
+  margin-bottom: 0.2rem;
+}
+
+.tooltip-zeile {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tooltip-wert {
+  margin-left: auto;
+  padding-left: 0.6rem;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useMemo, useState, type Dispatch, type KeyboardEvent, type SetStateAction } from 'react'
 import {
+  ERFASSUNGS_TABS,
   FELD_NACH_ID,
   FELDER,
   GRUPPEN,
@@ -33,28 +34,22 @@ interface Props {
   onEntwurfChange: Dispatch<SetStateAction<Entwurf>>
   /** speichert und gibt die Zahl der per 20-Sekunden-Regel ersetzten Einträge zurück */
   onSave: (neue: Messwert[], neueListeneintraege: Listen) => Promise<number>
-  onDelete: (ids: string[]) => Promise<void>
 }
 
 const NEUER_EINTRAG = '__neu__'
-const KORREKTUR_MS = KORREKTUR_SEKUNDEN * 1000
 
-/** Jedes Feld wird sofort gespeichert: Knöpfe und Listen beim Antippen, Eingabefelder beim Verlassen. */
-export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfChange, onSave, onDelete }: Props) {
+/**
+ * Karten mit „sofort“ (Messreihen) speichern jedes Feld beim Antippen bzw. Verlassen;
+ * die übrigen sammeln die Eingaben und speichern sie gemeinsam mit „Speichern“.
+ */
+export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfChange, onSave }: Props) {
   const [zeitManuell, setZeitManuell] = useState(false)
   const [zeitInput, setZeitInput] = useState(() => zeitstempelZuInput(zeitstempel()))
   const [meldung, setMeldung] = useState('')
   const [fehler, setFehler] = useState<{ feld: string; text: string } | null>(null)
   const [blink, setBlink] = useState<string[]>([])
-  // Zeitpunkt (Date.now) und Eintrag der letzten Speicherung je Feld – für das Auffüllen
-  const gespeichert = useRef<Record<string, { t: number; m: Messwert }>>({})
-  const [, setTick] = useState(0)
-  // laufendes Speichern des Vorrats und aktueller Entwurf – für das Auffüllen-Kästchen, dessen
-  // Klick das Verlassen (und damit Speichern) des Vorrat-Felds auslöst
-  const vorratLaeuft = useRef<Promise<void> | null>(null)
-  const entwurfRef = useRef(entwurf)
-  entwurfRef.current = entwurf
 
+  const sofort = ERFASSUNGS_TABS.find((t) => t.id === tab)?.sofort ?? false
   const { eingaben } = entwurf
   const gruppen = GRUPPEN.filter((g) => g.tab === tab || g.tab === null)
   const felderDesTabs = FELDER.filter((f) => !f.berechnet && gruppen.some((g) => g.id === f.gruppe))
@@ -77,14 +72,17 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
   function setze(feldId: string, wert: string) {
     onEntwurfChange((e) => ({ ...e, eingaben: { ...e.eingaben, [feldId]: wert } }))
     if (fehler?.feld === feldId) setFehler(null)
+    if (!sofort) setMeldung('')
   }
 
-  function leere(feldId: string) {
+  function leere(feldIds: string[]) {
     onEntwurfChange((e) => {
       const eingaben = { ...e.eingaben }
       const neu = { ...e.neu }
-      delete eingaben[feldId]
-      delete neu[feldId]
+      for (const id of feldIds) {
+        delete eingaben[id]
+        delete neu[id]
+      }
       return { ...e, eingaben, neu }
     })
   }
@@ -95,134 +93,118 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
 
   async function speichern(neue: Messwert[], neueListeneintraege: Listen = {}) {
     const ersetzt = await onSave(neue, neueListeneintraege)
-    const jetzt = Date.now()
-    for (const m of neue) gespeichert.current[m.feld] = { t: jetzt, m }
     setBlink(neue.map((m) => m.feld))
     setFehler(null)
-    // nach Ablauf der Korrekturfrist neu zeichnen (Auffüllen-Kästchen)
-    setTimeout(() => setTick((x) => x + 1), KORREKTUR_MS + 100)
-    const text = neue
-      .filter((m) => m.feld !== 'lauf_nachgefuellt')
-      .map((m) => `${FELD_NACH_ID[m.feld]?.label ?? m.feld}: ${formatWert(m)}`)
-      .join(', ')
+    const eigene = neue.filter((m) => m.feld !== 'lauf_nachgefuellt')
     const nach = neue.find((m) => m.feld === 'lauf_nachgefuellt')
+    const text =
+      eigene.length > 2
+        ? `${eigene.length} Werte`
+        : eigene.map((m) => `${FELD_NACH_ID[m.feld]?.label ?? m.feld}: ${formatWert(m)}`).join(', ')
     setMeldung(
       `✓ ${text}${nach ? ` · ${formatWert(nach)} nachgefüllt` : ''}` +
         (ersetzt ? ' – korrigiert' : ' – gespeichert') +
-        (zeitManuell ? ` (${neue[0].zeit})` : ''),
+        (zeitManuell || !sofort ? ` (${neue[0].zeit})` : ''),
     )
   }
 
-  /** zuletzt gespeicherter Vorrat, wenn noch innerhalb der Korrekturfrist */
-  function frischerVorrat(): Messwert | null {
-    const g = gespeichert.current['lauf_vorrat']
-    return g && Date.now() - g.t <= KORREKTUR_MS ? g.m : null
-  }
-
-  function nachfuellEintrag(vorrat: Messwert): Messwert {
-    const menge = Math.round((VORRAT_VOLL_KG - (vorrat.wert as number)) * 1000) / 1000
-    return { id: neueId(), zeit: vorrat.zeit, feld: 'lauf_nachgefuellt', wert: menge }
-  }
-
-  async function auswahlSpeichern(feld: Feld, wert: string) {
-    await speichern([{ id: neueId(), zeit: aktuelleZeit(), feld: feld.id, wert }])
-  }
-
-  async function listeSpeichern(feld: Feld, wert: string) {
-    if (wert === NEUER_EINTRAG) {
-      setze(feld.id, NEUER_EINTRAG)
-      return
-    }
-    if (!wert) return
-    await speichern([{ id: neueId(), zeit: aktuelleZeit(), feld: feld.id, wert }])
-    leere(feld.id)
-  }
-
-  async function neuerListeneintragSpeichern(feld: Feld) {
-    const wert = (entwurf.neu[feld.id] ?? '').trim()
-    if (!wert) {
-      leere(feld.id)
-      return
-    }
-    const neu = (listen[feld.id] ?? []).includes(wert) ? {} : { [feld.id]: [wert] }
-    await speichern([{ id: neueId(), zeit: aktuelleZeit(), feld: feld.id, wert }], neu)
-    leere(feld.id)
-  }
-
-  async function textSpeichern(feld: Feld) {
-    const wert = (eingaben[feld.id] ?? '').trim()
-    if (!wert) return
-    await speichern([{ id: neueId(), zeit: aktuelleZeit(), feld: feld.id, wert }])
-    leere(feld.id)
-  }
-
-  async function zahlSpeichern(feld: ZahlFeld) {
-    const roh = (eingaben[feld.id] ?? '').trim()
-    if (!roh) return
+  /** Eingabe eines Zahlfelds auswerten; null bei Fehler oder abgelehnter Rückfrage */
+  function zahlAuswerten(feld: ZahlFeld, roh: string): number | null {
     const letzter = letzte[feld.id]
     const n = parseFeldZahl(feld, roh, typeof letzter?.wert === 'number' ? letzter.wert : undefined)
     if (n === null) {
       setFehler({ feld: feld.id, text: `${feld.label}: „${roh}“ ist keine gültige Zahl.` })
-      return
+      return null
     }
     if (
       istTemperatur(feld) &&
       n > TEMPERATUR_PLAUSIBEL_MAX &&
       !confirm(`${feld.label}: ${formatMitEinheit(n, feld)} – über ${TEMPERATUR_PLAUSIBEL_MAX} °C. Wirklich so speichern?`)
     ) {
+      return null
+    }
+    return n
+  }
+
+  // --- sofort speichern (Messreihen) ---
+
+  async function sofortSpeichern(feld: Feld, wert: string | number, neueListeneintraege: Listen = {}) {
+    await speichern([{ id: neueId(), zeit: aktuelleZeit(), feld: feld.id, wert }], neueListeneintraege)
+    leere([feld.id])
+  }
+
+  async function feldVerlassen(feld: Feld) {
+    if (!sofort) return
+    const roh = (eingaben[feld.id] ?? '').trim()
+    if (!roh) return
+    if (feld.typ === 'zahl') {
+      const n = zahlAuswerten(feld, roh)
+      if (n !== null) await sofortSpeichern(feld, n)
+    } else {
+      await sofortSpeichern(feld, roh)
+    }
+  }
+
+  async function neuerListeneintragVerlassen(feld: Feld) {
+    if (!sofort) return
+    const wert = (entwurf.neu[feld.id] ?? '').trim()
+    if (!wert) {
+      leere([feld.id])
       return
     }
-    const neue: Messwert[] = [{ id: neueId(), zeit: aktuelleZeit(), feld: feld.id, wert: n }]
-    if (feld.id === 'lauf_vorrat' && entwurf.auffuellen) {
-      if (n > VORRAT_VOLL_KG) {
-        setFehler({ feld: feld.id, text: `Der Vorrat liegt schon über ${VORRAT_VOLL_KG} kg – Auffüllen nicht möglich.` })
+    await sofortSpeichern(feld, wert, (listen[feld.id] ?? []).includes(wert) ? {} : { [feld.id]: [wert] })
+  }
+
+  // --- gesammelt speichern (Knopf „Speichern“) ---
+
+  async function alleSpeichern() {
+    setMeldung('')
+    setFehler(null)
+    const zeit = aktuelleZeit()
+    const neue: Messwert[] = []
+    const neueListeneintraege: Listen = {}
+
+    for (const feld of felderDesTabs) {
+      let roh = (eingaben[feld.id] ?? '').trim()
+      if (feld.typ === 'liste' && roh === NEUER_EINTRAG) {
+        roh = (entwurf.neu[feld.id] ?? '').trim()
+        if (roh && !(listen[feld.id] ?? []).includes(roh)) neueListeneintraege[feld.id] = [roh]
+      }
+      if (roh === '') continue
+      if (feld.typ === 'zahl') {
+        const n = zahlAuswerten(feld, roh)
+        if (n === null) return
+        neue.push({ id: neueId(), zeit, feld: feld.id, wert: n })
+      } else {
+        neue.push({ id: neueId(), zeit, feld: feld.id, wert: roh })
+      }
+    }
+
+    // Auffüllen: Vorrat vorher = eingetragener Wert, nachgefüllt bis VORRAT_VOLL_KG
+    if (entwurf.auffuellen) {
+      const vorrat = neue.find((m) => m.feld === 'lauf_vorrat')
+      if (!vorrat) {
+        setFehler({ feld: 'lauf_vorrat', text: 'Zum Auffüllen bitte den Vorrat vor dem Auffüllen eintragen.' })
         return
       }
-      neue.push(nachfuellEintrag(neue[0]))
-    }
-    const vorgang = (async () => {
-      await speichern(neue)
-      leere(feld.id)
-      if (feld.id === 'lauf_vorrat') onEntwurfChange((e) => ({ ...e, auffuellen: false }))
-    })()
-    if (feld.id === 'lauf_vorrat') vorratLaeuft.current = vorgang
-    await vorgang
-  }
-
-  /**
-   * Auffüllen: vor der Vorrat-Eingabe angekreuzt → gilt für den nächsten Vorrat;
-   * nach dem Speichern des Vorrats (innerhalb der Korrekturfrist) → gilt für diesen.
-   */
-  async function auffuellenUmschalten(an: boolean) {
-    // Wurde der Vorrat gerade (durch das Verlassen des Felds) gespeichert, ist das Feld leer –
-    // auch wenn der neu gezeichnete Entwurf noch nicht vorliegt.
-    const geradeGespeichert = vorratLaeuft.current
-    if (geradeGespeichert) await geradeGespeichert
-    vorratLaeuft.current = null
-    const vorrat = frischerVorrat()
-    const offen = !geradeGespeichert && (entwurfRef.current.eingaben['lauf_vorrat'] ?? '').trim() !== ''
-    if (vorrat && !offen) {
-      const nach = messwerte.find((m) => m.feld === 'lauf_nachgefuellt' && m.zeit === vorrat.zeit)
-      if (an && !nach) {
-        if ((vorrat.wert as number) > VORRAT_VOLL_KG) {
-          setFehler({ feld: 'lauf_vorrat', text: `Der Vorrat liegt schon über ${VORRAT_VOLL_KG} kg – Auffüllen nicht möglich.` })
-          return
-        }
-        await speichern([nachfuellEintrag(vorrat)])
-      } else if (!an && nach) {
-        await onDelete([nach.id])
-        setMeldung('Auffüllen zurückgenommen.')
+      if ((vorrat.wert as number) > VORRAT_VOLL_KG) {
+        setFehler({ feld: 'lauf_vorrat', text: `Der Vorrat liegt schon über ${VORRAT_VOLL_KG} kg – Auffüllen nicht möglich.` })
+        return
       }
+      const menge = Math.round((VORRAT_VOLL_KG - (vorrat.wert as number)) * 1000) / 1000
+      neue.push({ id: neueId(), zeit, feld: 'lauf_nachgefuellt', wert: menge })
+    }
+
+    if (!neue.length) {
+      setMeldung('Es wurde kein Wert eingegeben.')
       return
     }
-    onEntwurfChange((e) => ({ ...e, auffuellen: an }))
+    await speichern(neue, neueListeneintraege)
+    leere(felderDesTabs.map((f) => f.id))
+    onEntwurfChange((e) => ({ ...e, auffuellen: false }))
   }
 
-  function auffuellenAngezeigt(): boolean {
-    if (entwurf.auffuellen) return true
-    const vorrat = frischerVorrat()
-    return !!vorrat && messwerte.some((m) => m.feld === 'lauf_nachgefuellt' && m.zeit === vorrat.zeit)
-  }
+  // --- Darstellung ---
 
   /** letzter Wert als Platzhalter im Feld */
   function platzhalter(feld: Feld): string {
@@ -251,6 +233,10 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
     )
   }
 
+  function enterVerlaesst(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Enter') e.currentTarget.blur()
+  }
+
   function eingabe(feld: Feld) {
     const wert = eingaben[feld.id] ?? ''
     const klassen = [blink.includes(feld.id) ? 'gespeichert' : '', fehler?.feld === feld.id ? 'ungueltig' : '']
@@ -261,16 +247,24 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
         const zuletzt = letzte[feld.id]?.wert
         return (
           <div className={`segmented ${klassen}`}>
-            {feld.optionen.map((o) => (
-              <button
-                key={o}
-                type="button"
-                className={zuletzt === o ? 'active' : ''}
-                onClick={() => auswahlSpeichern(feld, o)}
-              >
-                {o}
-              </button>
-            ))}
+            {feld.optionen.map((o) => {
+              // sofort: der letzte Zustand ist gefüllt markiert;
+              // gesammelt: die Auswahl ist gefüllt, der letzte gespeicherte Zustand umrandet
+              let klasse = ''
+              if (sofort) klasse = zuletzt === o ? 'active' : ''
+              else if (wert === o) klasse = 'active'
+              else if (!wert && zuletzt === o) klasse = 'zuletzt'
+              return (
+                <button
+                  key={o}
+                  type="button"
+                  className={klasse}
+                  onClick={() => (sofort ? sofortSpeichern(feld, o) : setze(feld.id, wert === o ? '' : o))}
+                >
+                  {o}
+                </button>
+              )
+            })}
           </div>
         )
       }
@@ -280,7 +274,11 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
             <select
               className={`${wert ? '' : 'leer'} ${klassen}`}
               value={wert}
-              onChange={(e) => listeSpeichern(feld, e.target.value)}
+              onChange={(e) => {
+                const v = e.target.value
+                if (sofort && v && v !== NEUER_EINTRAG) sofortSpeichern(feld, v)
+                else setze(feld.id, v)
+              }}
             >
               <option value="">{platzhalter(feld) || '– auswählen –'}</option>
               {(listen[feld.id] ?? []).map((z) => (
@@ -300,8 +298,8 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
                   const v = e.target.value
                   onEntwurfChange((x) => ({ ...x, neu: { ...x.neu, [feld.id]: v } }))
                 }}
-                onBlur={() => neuerListeneintragSpeichern(feld)}
-                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+                onBlur={() => neuerListeneintragVerlassen(feld)}
+                onKeyDown={sofort ? enterVerlaesst : undefined}
               />
             )}
           </div>
@@ -314,7 +312,7 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
             placeholder={platzhalter(feld)}
             value={wert}
             onChange={(e) => setze(feld.id, e.target.value)}
-            onBlur={() => textSpeichern(feld)}
+            onBlur={() => feldVerlassen(feld)}
           />
         )
       case 'zahl': {
@@ -339,16 +337,19 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
               placeholder={platzhalter(feld)}
               value={wert}
               onChange={(e) => setze(feld.id, e.target.value)}
-              onBlur={() => zahlSpeichern(feld)}
-              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+              onBlur={() => feldVerlassen(feld)}
+              onKeyDown={sofort ? enterVerlaesst : undefined}
             />
             {feld.einheit && <span className="einheit">{feld.einheit}</span>}
             {feld.id === 'lauf_vorrat' && (
               <label className="auffuellen">
                 <input
                   type="checkbox"
-                  checked={auffuellenAngezeigt()}
-                  onChange={(e) => auffuellenUmschalten(e.target.checked)}
+                  checked={entwurf.auffuellen}
+                  onChange={(e) => {
+                    const an = e.target.checked
+                    onEntwurfChange((x) => ({ ...x, auffuellen: an }))
+                  }}
                 />
                 Auffüllen
               </label>
@@ -455,12 +456,21 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
         <input type="datetime-local" step="1" value={zeitInput} onChange={(e) => setZeitInput(e.target.value)} />
       )}
 
-      <p className="hinweis">
-        Jeder Wert wird sofort gespeichert. Ein neuer Wert innerhalb von {KORREKTUR_SEKUNDEN} Sekunden ersetzt den vorigen
-        desselben Felds.
-      </p>
+      {sofort && (
+        <p className="hinweis">
+          Jeder Wert wird sofort gespeichert. Ein neuer Wert innerhalb von {KORREKTUR_SEKUNDEN} Sekunden ersetzt den
+          vorigen desselben Felds.
+        </p>
+      )}
 
-      <div className="status-leiste">{meldung && <div className="meldung">{meldung}</div>}</div>
+      <div className="status-leiste">
+        {meldung && <div className="meldung">{meldung}</div>}
+        {!sofort && (
+          <button type="button" className="primary" onClick={alleSpeichern}>
+            Speichern
+          </button>
+        )}
+      </div>
     </div>
   )
 }
