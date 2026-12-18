@@ -145,11 +145,11 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
     let text = formatWert(m)
     const nach = letzte['lauf_nachgefuellt']
     if (feld.id === 'lauf_vorrat' && nach && nach.zeit === m.zeit) {
-      text = `${VORRAT_VOLL_KG} kg (aufgefüllt von ${text})`
+      text = `${VORRAT_VOLL_KG} kg (aufgefüllt)`
     }
     return (
-      <span className="zuletzt">
-        zuletzt {text} · {vorWann(m.zeit)}
+      <span className="zuletzt" title={`zuletzt ${text} · ${vorWann(m.zeit)}`}>
+        {text} · {vorWann(m.zeit)}
       </span>
     )
   }
@@ -174,7 +174,7 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
         )
       case 'liste':
         return (
-          <>
+          <div className="liste-eingabe">
             <select value={wert} onChange={(e) => setze(feld.id, e.target.value)}>
               <option value="">– nicht erfassen –</option>
               {(listen[feld.id] ?? []).map((z) => (
@@ -193,10 +193,10 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
                 onChange={(e) => aendern({ neu: { ...entwurf.neu, [feld.id]: e.target.value } })}
               />
             )}
-          </>
+          </div>
         )
       case 'text':
-        return <textarea rows={3} value={wert} onChange={(e) => setze(feld.id, e.target.value)} />
+        return <textarea rows={2} value={wert} onChange={(e) => setze(feld.id, e.target.value)} />
       case 'zahl': {
         const temperatur = istTemperatur(feld)
         // Vorschau, wie eine Temperatur ohne Komma ausgelegt wird
@@ -211,7 +211,7 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
             <input
               type="text"
               inputMode="decimal"
-              placeholder={temperatur ? '141 = 14,1' : ''}
+
               value={wert}
               onChange={(e) => setze(feld.id, e.target.value)}
             />
@@ -235,11 +235,14 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
   function feldBlock(feld: Feld) {
     return (
       <div key={feld.id} className="feld">
-        <div className="feld-kopf">
-          <span className="feld-label">{feld.label}</span>
-          {zuletzt(feld)}
+        {/* Auswahl mit vielen Optionen: Knöpfe über die ganze Breite, Beschriftung darüber */}
+        <div className={feld.typ === 'auswahl' && feld.optionen.length > 3 ? 'feld-zeile breit' : 'feld-zeile'}>
+          <div className="feld-kopf">
+            <span className="feld-label">{feld.label}</span>
+            {zuletzt(feld)}
+          </div>
+          <div className="feld-eingabe">{eingabe(feld)}</div>
         </div>
-        {eingabe(feld)}
         {feld.id === 'lauf_vorrat' && entwurf.auffuellen && (
           <span className="hinweis-klein">
             Eingetragen wird der Vorrat <em>vor</em> dem Auffüllen; danach {VORRAT_VOLL_KG} kg.
