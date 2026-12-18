@@ -4,6 +4,22 @@ export interface Messwert {
   zeit: string
   /** id aus FELDER */
   feld: string
-  /** Zahl bei Zahlfeldern, Text bei Auswahl- und Listenfeldern */
+  /** Zahl bei Zahlfeldern, Text bei Auswahl-, Listen- und Textfeldern */
   wert: number | string
 }
+
+/** Auswahllisten, die im Gebrauch erweitert werden – je Listenfeld (id aus FELDER) */
+export type Listen = Record<string, string[]>
+
+/** Eingaben im Erfassungsformular, noch nicht gespeichert */
+export type Eingaben = Record<string, string>
+
+/** Formularzustand – liegt in App.tsx, damit er beim Wechsel der Registerkarte erhalten bleibt */
+export interface Entwurf {
+  eingaben: Eingaben
+  /** Text für „neuer Eintrag“ je Listenfeld */
+  neu: Eingaben
+  auffuellen: boolean
+}
+
+export const LEERER_ENTWURF: Entwurf = { eingaben: {}, neu: {}, auffuellen: false }

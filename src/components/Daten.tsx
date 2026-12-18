@@ -1,24 +1,24 @@
 import { useMemo, useState } from 'react'
-import { FELDER } from '../felder'
+import { FELDER, LISTEN_FELDER, feldTitel, type ListenFeld } from '../felder'
 import { formatZahl, zeitstempel } from '../format'
-import type { Messwert } from '../types'
+import type { Listen, Messwert } from '../types'
 
 interface Props {
   messwerte: Messwert[]
-  zustaende: string[]
-  onImport: (messwerte: Messwert[], zustaende: string[]) => Promise<{ neu: number }>
-  onZustaendeChange: (zustaende: string[]) => Promise<void>
+  listen: Listen
+  onImport: (messwerte: Messwert[], listen: Listen) => Promise<{ neu: number }>
+  onListenChange: (listen: Listen) => Promise<void>
 }
 
 function csvZelle(s: string): string {
-  return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
 /** Tabelle für Excel: eine Zeile je Zeitstempel, eine Spalte je Größe */
 function erzeugeCsv(messwerte: Messwert[]): string {
   const kopf = [
     'Zeitstempel',
-    ...FELDER.map((f) => `${f.geraet === 'alko' ? 'AL-KO' : 'P5'} ${f.label}${f.typ === 'zahl' ? ` [${f.einheit}]` : ''}`),
+    ...FELDER.map((f) => `${feldTitel(f).replace(' · ', ' ')}${f.typ === 'zahl' && f.einheit ? ` [${f.einheit}]` : ''}`),
   ]
   const zeilen = new Map<string, Record<string, string>>()
   for (const m of messwerte) {
@@ -46,12 +46,11 @@ function herunterladen(inhalt: string, name: string, typ: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export default function Daten({ messwerte, zustaende, onImport, onZustaendeChange }: Props) {
+export default function Daten({ messwerte, listen, onImport, onListenChange }: Props) {
   const [importText, setImportText] = useState('')
   const [meldung, setMeldung] = useState('')
-  const [neuerZustand, setNeuerZustand] = useState('')
 
-  const sicherung = useMemo(() => JSON.stringify({ messwerte, zustaende }, null, 1), [messwerte, zustaende])
+  const sicherung = useMemo(() => JSON.stringify({ messwerte, listen }, null, 1), [messwerte, listen])
   const dateiDatum = zeitstempel().slice(0, 10)
 
   async function kopieren() {
@@ -65,7 +64,7 @@ export default function Daten({ messwerte, zustaende, onImport, onZustaendeChang
 
   async function importieren(text: string) {
     setMeldung('')
-    let parsed: { messwerte?: Messwert[]; zustaende?: string[] }
+    let parsed: { messwerte?: Messwert[]; listen?: Listen; zustaende?: string[] }
     try {
       parsed = JSON.parse(text)
     } catch {
@@ -75,35 +74,23 @@ export default function Daten({ messwerte, zustaende, onImport, onZustaendeChang
     const mw = Array.isArray(parsed.messwerte)
       ? parsed.messwerte.filter((m) => m && typeof m.id === 'string' && typeof m.zeit === 'string' && typeof m.feld === 'string')
       : []
-    const zs = Array.isArray(parsed.zustaende) ? parsed.zustaende.filter((z) => typeof z === 'string') : []
-    const { neu } = await onImport(mw, zs)
+    const ls: Listen = {}
+    if (parsed.listen && typeof parsed.listen === 'object') {
+      for (const [feld, eintraege] of Object.entries(parsed.listen)) {
+        if (Array.isArray(eintraege)) ls[feld] = eintraege.filter((e) => typeof e === 'string')
+      }
+    }
+    // Sicherungen der ersten Version enthielten nur die Zustandsliste des P5
+    if (Array.isArray(parsed.zustaende)) {
+      ls.p5_zustand = [...(ls.p5_zustand ?? []), ...parsed.zustaende.filter((z) => typeof z === 'string')]
+    }
+    const { neu } = await onImport(mw, ls)
     setImportText('')
     setMeldung(`${neu} neue Werte übernommen (bereits vorhandene übersprungen).`)
   }
 
   async function dateiImport(datei: File | undefined) {
     if (datei) await importieren(await datei.text())
-  }
-
-  async function zustandHinzufuegen() {
-    const z = neuerZustand.trim()
-    if (!z || zustaende.includes(z)) return
-    await onZustaendeChange([...zustaende, z])
-    setNeuerZustand('')
-  }
-
-  async function zustandVerschieben(i: number, richtung: -1 | 1) {
-    const j = i + richtung
-    if (j < 0 || j >= zustaende.length) return
-    const neu = [...zustaende]
-    ;[neu[i], neu[j]] = [neu[j], neu[i]]
-    await onZustaendeChange(neu)
-  }
-
-  async function zustandEntfernen(z: string) {
-    if (confirm(`„${z}“ aus der Auswahlliste entfernen?\n(Bereits erfasste Werte bleiben erhalten.)`)) {
-      await onZustaendeChange(zustaende.filter((x) => x !== z))
-    }
   }
 
   return (
@@ -114,14 +101,14 @@ export default function Daten({ messwerte, zustaende, onImport, onZustaendeChang
         type="button"
         className="primary"
         disabled={!messwerte.length}
-        onClick={() => herunterladen('﻿' + erzeugeCsv(messwerte), `Heizung_${dateiDatum}.csv`, 'text/csv;charset=utf-8')}
+        onClick={() => herunterladen('\uFEFF' + erzeugeCsv(messwerte), `Heizung_${dateiDatum}.csv`, 'text/csv;charset=utf-8')}
       >
         Tabelle für Excel (CSV) herunterladen
       </button>
 
       <h2>Sicherung &amp; Übertragung</h2>
       <p className="hinweis">
-        Alle Werte und die Zustandsliste als JSON – zum Sichern oder zur Übertragung auf ein anderes Gerät. Beim Einlesen
+        Alle Werte und Auswahllisten als JSON – zum Sichern oder zur Übertragung auf ein anderes Gerät. Beim Einlesen
         werden die Daten zusammengeführt, nichts wird überschrieben.
       </p>
       <div className="knopf-zeile">
@@ -146,23 +133,67 @@ export default function Daten({ messwerte, zustaende, onImport, onZustaendeChang
 
       {meldung && <div className="meldung">{meldung}</div>}
 
-      <h2>Zustände P5</h2>
-      <p className="hinweis">Auswahlliste für „Zustand“. Neue Einträge entstehen auch direkt beim Erfassen.</p>
-      {zustaende.map((z, i) => (
+      <h2>Auswahllisten</h2>
+      <p className="hinweis">Neue Einträge entstehen auch direkt beim Erfassen („＋ neuer Eintrag …“).</p>
+      {LISTEN_FELDER.map((f) => (
+        <ListenPflege
+          key={f.id}
+          feld={f}
+          eintraege={listen[f.id] ?? []}
+          onChange={(neu) => onListenChange({ ...listen, [f.id]: neu })}
+        />
+      ))}
+    </div>
+  )
+}
+
+function ListenPflege({
+  feld,
+  eintraege,
+  onChange,
+}: {
+  feld: ListenFeld
+  eintraege: string[]
+  onChange: (eintraege: string[]) => Promise<void>
+}) {
+  const [neuer, setNeuer] = useState('')
+
+  async function hinzufuegen() {
+    const z = neuer.trim()
+    if (!z || eintraege.includes(z)) return
+    await onChange([...eintraege, z])
+    setNeuer('')
+  }
+
+  async function verschieben(i: number, richtung: -1 | 1) {
+    const j = i + richtung
+    if (j < 0 || j >= eintraege.length) return
+    const neu = [...eintraege]
+    ;[neu[i], neu[j]] = [neu[j], neu[i]]
+    await onChange(neu)
+  }
+
+  async function entfernen(z: string) {
+    if (confirm(`„${z}“ aus der Auswahlliste entfernen?\n(Bereits erfasste Werte bleiben erhalten.)`)) {
+      await onChange(eintraege.filter((x) => x !== z))
+    }
+  }
+
+  return (
+    <details className="listen-pflege">
+      <summary>
+        {feldTitel(feld)} <span className="anzahl">({eintraege.length})</span>
+      </summary>
+      {eintraege.map((z, i) => (
         <div key={z} className="listen-zeile">
           <span>{z}</span>
-          <button type="button" onClick={() => zustandVerschieben(i, -1)} disabled={i === 0} aria-label="nach oben">
+          <button type="button" onClick={() => verschieben(i, -1)} disabled={i === 0} aria-label="nach oben">
             ↑
           </button>
-          <button
-            type="button"
-            onClick={() => zustandVerschieben(i, 1)}
-            disabled={i === zustaende.length - 1}
-            aria-label="nach unten"
-          >
+          <button type="button" onClick={() => verschieben(i, 1)} disabled={i === eintraege.length - 1} aria-label="nach unten">
             ↓
           </button>
-          <button type="button" className="loeschen" onClick={() => zustandEntfernen(z)} aria-label="Entfernen">
+          <button type="button" className="loeschen" onClick={() => entfernen(z)} aria-label="Entfernen">
             ×
           </button>
         </div>
@@ -170,15 +201,15 @@ export default function Daten({ messwerte, zustaende, onImport, onZustaendeChang
       <div className="knopf-zeile">
         <input
           type="text"
-          placeholder="neuer Zustand"
-          value={neuerZustand}
-          onChange={(e) => setNeuerZustand(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && zustandHinzufuegen()}
+          placeholder="neuer Eintrag"
+          value={neuer}
+          onChange={(e) => setNeuer(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && hinzufuegen()}
         />
-        <button type="button" onClick={zustandHinzufuegen}>
+        <button type="button" onClick={hinzufuegen}>
           Hinzufügen
         </button>
       </div>
-    </div>
+    </details>
   )
 }

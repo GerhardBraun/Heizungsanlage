@@ -1,4 +1,4 @@
-import { FELD_NACH_ID } from './felder'
+import { FELD_NACH_ID, istTemperatur, type ZahlFeld } from './felder'
 import type { Messwert } from './types'
 
 const zwei = (n: number) => String(n).padStart(2, '0')
@@ -30,15 +30,35 @@ export function parseZahl(text: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-export function formatZahl(n: number, dezimalen: number): string {
-  return n.toLocaleString('de-DE', { minimumFractionDigits: dezimalen, maximumFractionDigits: dezimalen })
+/**
+ * Eingabe eines Zahlfelds auslegen. Temperaturen haben immer eine Nachkommastelle:
+ * ohne Komma eingegeben wird durch 10 geteilt (141 → 14,1; 150 → 15,0).
+ */
+export function parseFeldZahl(feld: ZahlFeld, text: string): number | null {
+  const n = parseZahl(text)
+  if (n === null) return null
+  if (istTemperatur(feld) && !/[.,]/.test(text)) return n / 10
+  return n
+}
+
+/** dezimalen fest oder – ohne Angabe – wie eingegeben, höchstens 3 */
+export function formatZahl(n: number, dezimalen?: number): string {
+  return n.toLocaleString('de-DE', {
+    minimumFractionDigits: dezimalen ?? 0,
+    maximumFractionDigits: dezimalen ?? 3,
+  })
+}
+
+export function formatMitEinheit(n: number, feld: ZahlFeld): string {
+  const z = formatZahl(n, feld.dezimalen)
+  return feld.einheit ? `${z} ${feld.einheit}` : z
 }
 
 /** Wert mit Einheit für die Anzeige */
 export function formatWert(m: Messwert): string {
   const feld = FELD_NACH_ID[m.feld]
   if (feld?.typ === 'zahl' && typeof m.wert === 'number') {
-    return `${formatZahl(m.wert, feld.dezimalen)} ${feld.einheit}`
+    return formatMitEinheit(m.wert, feld)
   }
   return String(m.wert)
 }

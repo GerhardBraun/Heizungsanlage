@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react'
-import { FELD_NACH_ID, FELDER, GERAETE, type GeraetId } from '../felder'
+import { FELD_NACH_ID, FELDER, GRUPPEN, feldTitel, type GruppeId } from '../felder'
 import { formatWert, formatZeit } from '../format'
 import type { Messwert } from '../types'
 
 interface Props {
   messwerte: Messwert[]
-  onDelete: (id: string) => Promise<void>
+  onDelete: (ids: string[]) => Promise<void>
 }
 
 const SEITE = 50
 
 export default function Verlauf({ messwerte, onDelete }: Props) {
-  const [geraet, setGeraet] = useState<GeraetId | ''>('')
+  const [geraet, setGeraet] = useState<GruppeId | ''>('')
   const [feld, setFeld] = useState('')
   const [anzahl, setAnzahl] = useState(SEITE)
 
@@ -19,7 +19,7 @@ export default function Verlauf({ messwerte, onDelete }: Props) {
     const gefiltert = messwerte.filter((m) => {
       const f = FELD_NACH_ID[m.feld]
       if (feld) return m.feld === feld
-      if (geraet) return f?.geraet === geraet
+      if (geraet) return f?.gruppe === geraet
       return true
     })
     const map = new Map<string, Messwert[]>()
@@ -39,12 +39,18 @@ export default function Verlauf({ messwerte, onDelete }: Props) {
 
   async function loeschen(m: Messwert) {
     const f = FELD_NACH_ID[m.feld]
-    if (confirm(`${f?.label ?? m.feld} = ${formatWert(m)}\n(${formatZeit(m.zeit)})\n\nDiesen Wert löschen?`)) {
-      await onDelete(m.id)
+    // mit dem Vorrat auch die zugehörige Nachfüllmenge löschen
+    const nach =
+      m.feld === 'lauf_vorrat'
+        ? messwerte.find((x) => x.feld === 'lauf_nachgefuellt' && x.zeit === m.zeit)
+        : undefined
+    const text = `${f?.label ?? m.feld} = ${formatWert(m)}${nach ? ` (und Nachgefüllt ${formatWert(nach)})` : ''}`
+    if (confirm(`${text}\n(${formatZeit(m.zeit)})\n\nLöschen?`)) {
+      await onDelete(nach ? [m.id, nach.id] : [m.id])
     }
   }
 
-  const feldOptionen = FELDER.filter((f) => !geraet || f.geraet === geraet)
+  const feldOptionen = FELDER.filter((f) => !geraet || f.gruppe === geraet)
 
   return (
     <div className="form">
@@ -53,12 +59,12 @@ export default function Verlauf({ messwerte, onDelete }: Props) {
         <select
           value={geraet}
           onChange={(e) => {
-            setGeraet(e.target.value as GeraetId | '')
+            setGeraet(e.target.value as GruppeId | '')
             setFeld('')
           }}
         >
-          <option value="">Alle Geräte</option>
-          {GERAETE.map((g) => (
+          <option value="">Alle Bereiche</option>
+          {GRUPPEN.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
             </option>
@@ -83,10 +89,8 @@ export default function Verlauf({ messwerte, onDelete }: Props) {
             const f = FELD_NACH_ID[m.feld]
             return (
               <div key={m.id} className="eintrag-wert">
-                <span className="eintrag-label">
-                  {f ? `${f.geraet === 'alko' ? 'AL-KO' : 'P5'} · ${f.label}` : m.feld}
-                </span>
-                <span className="eintrag-zahl">{formatWert(m)}</span>
+                <span className="eintrag-label">{f ? feldTitel(f) : m.feld}</span>
+                <span className={f?.typ === 'text' ? 'eintrag-text' : 'eintrag-zahl'}>{formatWert(m)}</span>
                 <button type="button" className="loeschen" aria-label="Löschen" onClick={() => loeschen(m)}>
                   ×
                 </button>

@@ -1,24 +1,45 @@
 // Definition aller erfassten Größen. Neue Größen werden hier ergänzt –
 // Formular, Verlauf und Export richten sich automatisch danach.
 
-export type GeraetId = 'alko' | 'p5'
+export type TabId = 'geraete' | 'lauf' | 'gottesdienst'
 
-export interface Geraet {
-  id: GeraetId
+export const ERFASSUNGS_TABS: { id: TabId; label: string }[] = [
+  { id: 'geraete', label: 'Geräte' },
+  { id: 'lauf', label: 'Lauf' },
+  { id: 'gottesdienst', label: 'Gottesdienst' },
+]
+
+export type GruppeId = 'alko' | 'p5' | 'puffer' | 'lauf' | 'gottesdienst' | 'notiz'
+
+export interface Gruppe {
+  id: GruppeId
   name: string
+  /** Kurzname für Verlauf und Export */
+  kurz: string
+  /** Registerkarte; null = am Ende jeder Erfassungs-Registerkarte */
+  tab: TabId | null
 }
 
-export const GERAETE: Geraet[] = [
-  { id: 'alko', name: 'AL-KO Luftheizgerät' },
-  { id: 'p5', name: 'P5 Pellet Kessel' },
+export const GRUPPEN: Gruppe[] = [
+  { id: 'alko', name: 'AL-KO Luftheizgerät', kurz: 'AL-KO', tab: 'geraete' },
+  { id: 'p5', name: 'P5 Pellet Kessel', kurz: 'P5', tab: 'geraete' },
+  { id: 'puffer', name: 'Pufferspeicher', kurz: 'Puffer', tab: 'geraete' },
+  { id: 'lauf', name: 'Lauf', kurz: 'Lauf', tab: 'lauf' },
+  { id: 'gottesdienst', name: 'Gottesdienst', kurz: 'Gottesdienst', tab: 'gottesdienst' },
+  { id: 'notiz', name: 'Freitext', kurz: 'Freitext', tab: null },
 ]
+
+/** Füllmenge des Vorratsbehälters nach dem Auffüllen */
+export const VORRAT_VOLL_KG = 95
 
 interface FeldBasis {
   id: string
-  geraet: GeraetId
+  gruppe: GruppeId
   label: string
   /** nur gelegentlich gemessen – im Formular eingeklappt */
   gelegentlich?: boolean
+  /** wird nicht eingegeben, sondern beim Speichern berechnet */
+  berechnet?: boolean
 }
 
 export interface AuswahlFeld extends FeldBasis {
@@ -34,29 +55,83 @@ export interface ListenFeld extends FeldBasis {
 export interface ZahlFeld extends FeldBasis {
   typ: 'zahl'
   einheit: string
-  dezimalen: number
+  /** feste Nachkommastellen; ohne Angabe: wie eingegeben (max. 3) */
+  dezimalen?: number
 }
 
-export type Feld = AuswahlFeld | ListenFeld | ZahlFeld
+export interface TextFeld extends FeldBasis {
+  typ: 'text'
+}
+
+export type Feld = AuswahlFeld | ListenFeld | ZahlFeld | TextFeld
+
+const temp = (id: string, gruppe: GruppeId, label: string, gelegentlich?: boolean): ZahlFeld => ({
+  id,
+  gruppe,
+  label,
+  typ: 'zahl',
+  einheit: '°C',
+  dezimalen: 1,
+  gelegentlich,
+})
 
 export const FELDER: Feld[] = [
-  { id: 'alko_betriebsart', geraet: 'alko', label: 'Betriebsart', typ: 'auswahl', optionen: ['Komfort', 'Aus'] },
-  { id: 'alko_stufe', geraet: 'alko', label: 'Stufe', typ: 'auswahl', optionen: ['0', '1', '2'] },
-  { id: 'alko_sup_min', geraet: 'alko', label: 'SUP-Temperatur min', typ: 'zahl', einheit: '°C', dezimalen: 1 },
-  { id: 'alko_sup_max', geraet: 'alko', label: 'SUP-Temperatur max', typ: 'zahl', einheit: '°C', dezimalen: 1 },
-  { id: 'alko_raumfuehler', geraet: 'alko', label: 'Raumfühler', typ: 'zahl', einheit: '°C', dezimalen: 1 },
-  { id: 'alko_vorlauf', geraet: 'alko', label: 'Vorlauf', typ: 'zahl', einheit: '°C', dezimalen: 1 },
+  { id: 'alko_betriebsart', gruppe: 'alko', label: 'Betriebsart', typ: 'auswahl', optionen: ['Komfort', 'Aus'] },
+  { id: 'alko_stufe', gruppe: 'alko', label: 'Stufe', typ: 'auswahl', optionen: ['0', '1', '2'] },
+  temp('alko_sup_min', 'alko', 'SUP-Temperatur min'),
+  temp('alko_sup_max', 'alko', 'SUP-Temperatur max'),
+  temp('alko_raumfuehler', 'alko', 'Raumfühler'),
+  temp('alko_vorlauf', 'alko', 'Vorlauf'),
 
-  { id: 'p5_zustand', geraet: 'p5', label: 'Zustand', typ: 'liste' },
-  { id: 'p5_temperatur', geraet: 'p5', label: 'Temperatur', typ: 'zahl', einheit: '°C', dezimalen: 1 },
-  { id: 'p5_sollansteuerung', geraet: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
-  { id: 'p5_abgas', geraet: 'p5', label: 'Abgastemperatur', typ: 'zahl', einheit: '°C', dezimalen: 1, gelegentlich: true },
-  { id: 'p5_restsauerstoff', geraet: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, gelegentlich: true },
-  { id: 'p5_ruecklauf', geraet: 'p5', label: 'Rücklauftemperatur', typ: 'zahl', einheit: '°C', dezimalen: 1, gelegentlich: true },
+  { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
+  temp('p5_temperatur', 'p5', 'Temperatur'),
+  { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
+  temp('p5_abgas', 'p5', 'Abgastemperatur', true),
+  { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, gelegentlich: true },
+  temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', true),
+
+  { id: 'puffer_ladezustand', gruppe: 'puffer', label: 'Ladezustand', typ: 'liste' },
+  temp('puffer_a', 'puffer', 'Fühler A'),
+  temp('puffer_e', 'puffer', 'Fühler E'),
+  temp('puffer_h', 'puffer', 'Fühler H'),
+  temp('puffer_j', 'puffer', 'Fühler J'),
+  { id: 'puffer_zustand', gruppe: 'puffer', label: 'Zustand', typ: 'liste' },
+
+  { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 0 },
+  { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0 },
+  { id: 'lauf_gesamtverbrauch', gruppe: 'lauf', label: 'Gesamtverbrauch', typ: 'zahl', einheit: 't' },
+  { id: 'lauf_tageszaehler', gruppe: 'lauf', label: 'Tageszähler', typ: 'zahl', einheit: 't' },
+  { id: 'lauf_vorrat', gruppe: 'lauf', label: 'Vorrat', typ: 'zahl', einheit: 'kg' },
+  { id: 'lauf_nachgefuellt', gruppe: 'lauf', label: 'Nachgefüllt', typ: 'zahl', einheit: 'kg', berechnet: true },
+
+  { id: 'gd_besucher', gruppe: 'gottesdienst', label: 'Besucherzahl', typ: 'zahl', einheit: '', dezimalen: 0 },
+  {
+    id: 'gd_empfinden',
+    gruppe: 'gottesdienst',
+    label: 'Empfinden',
+    typ: 'auswahl',
+    optionen: ['zu kalt', 'kühl', 'ausreichend', 'angenehm', 'zu warm'],
+  },
+
+  { id: 'notiz', gruppe: 'notiz', label: 'Freitext', typ: 'text' },
 ]
 
 export const FELD_NACH_ID: Record<string, Feld> = Object.fromEntries(FELDER.map((f) => [f.id, f]))
 
-export function geraetName(id: GeraetId): string {
-  return GERAETE.find((g) => g.id === id)?.name ?? id
+export const LISTEN_FELDER = FELDER.filter((f): f is ListenFeld => f.typ === 'liste')
+
+export function gruppe(id: GruppeId): Gruppe {
+  return GRUPPEN.find((g) => g.id === id)!
 }
+
+/** "P5 · Zustand" */
+export function feldTitel(f: Feld): string {
+  return f.gruppe === 'notiz' ? f.label : `${gruppe(f.gruppe).kurz} · ${f.label}`
+}
+
+/** Temperaturfelder: Eingabe ohne Komma wird durch 10 geteilt (141 → 14,1) */
+export function istTemperatur(f: Feld): f is ZahlFeld {
+  return f.typ === 'zahl' && f.einheit === '°C'
+}
+
+export const TEMPERATUR_PLAUSIBEL_MAX = 100

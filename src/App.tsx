@@ -2,65 +2,74 @@ import { useEffect, useState } from 'react'
 import Daten from './components/Daten'
 import Erfassen from './components/Erfassen'
 import Verlauf from './components/Verlauf'
-import { loadMesswerte, loadZustaende, saveMesswerte, saveZustaende } from './storage'
-import type { Messwert } from './types'
+import { ERFASSUNGS_TABS, type TabId } from './felder'
+import { loadListen, loadMesswerte, saveListen, saveMesswerte } from './storage'
+import { LEERER_ENTWURF, type Entwurf, type Listen, type Messwert } from './types'
 
-type Tab = 'erfassen' | 'verlauf' | 'daten'
+type Tab = TabId | 'verlauf' | 'daten'
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'erfassen', label: 'Erfassen' },
+  ...ERFASSUNGS_TABS,
   { id: 'verlauf', label: 'Verlauf' },
   { id: 'daten', label: 'Daten' },
 ]
 
+/** neue Einträge an die bestehenden Listen anhängen (ohne Doppelte) */
+function listenZusammenfuehren(alt: Listen, neu: Listen): Listen {
+  const ergebnis: Listen = { ...alt }
+  for (const [feld, eintraege] of Object.entries(neu)) {
+    const liste = ergebnis[feld] ?? []
+    ergebnis[feld] = [...liste, ...eintraege.filter((e) => !liste.includes(e))]
+  }
+  return ergebnis
+}
+
 export default function App() {
-  const [tab, setTab] = useState<Tab>('erfassen')
+  const [tab, setTab] = useState<Tab>('geraete')
   const [messwerte, setMesswerte] = useState<Messwert[]>([])
-  const [zustaende, setZustaende] = useState<string[]>([])
+  const [listen, setListen] = useState<Listen>({})
+  const [entwurf, setEntwurf] = useState<Entwurf>(LEERER_ENTWURF)
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     ;(async () => {
-      const [m, z] = await Promise.all([loadMesswerte(), loadZustaende()])
+      const [m, l] = await Promise.all([loadMesswerte(), loadListen()])
       setMesswerte(m)
-      setZustaende(z)
+      setListen(l)
       setLoaded(true)
     })()
   }, [])
 
+  async function updateListen(updated: Listen) {
+    await saveListen(updated)
+    setListen(updated)
+  }
+
   // Stand immer frisch aus IndexedDB lesen, damit kurz aufeinanderfolgende
   // Speichervorgänge sich nicht gegenseitig überschreiben.
-  async function addMesswerte(neue: Messwert[], neueZustaende: string[]) {
-    const aktuell = await loadMesswerte()
-    const updated = [...aktuell, ...neue]
+  async function addMesswerte(neue: Messwert[], neueListeneintraege: Listen) {
+    const updated = [...(await loadMesswerte()), ...neue]
     await saveMesswerte(updated)
     setMesswerte(updated)
-    if (neueZustaende.length) {
-      const z = await loadZustaende()
-      await updateZustaende([...z, ...neueZustaende.filter((x) => !z.includes(x))])
+    if (Object.keys(neueListeneintraege).length) {
+      await updateListen(listenZusammenfuehren(await loadListen(), neueListeneintraege))
     }
   }
 
-  async function deleteMesswert(id: string) {
-    const updated = (await loadMesswerte()).filter((m) => m.id !== id)
+  async function deleteMesswerte(ids: string[]) {
+    const updated = (await loadMesswerte()).filter((m) => !ids.includes(m.id))
     await saveMesswerte(updated)
     setMesswerte(updated)
   }
 
-  async function updateZustaende(updated: string[]) {
-    await saveZustaende(updated)
-    setZustaende(updated)
-  }
-
-  async function importDaten(importWerte: Messwert[], importZustaende: string[]) {
+  async function importDaten(importWerte: Messwert[], importListen: Listen) {
     const aktuell = await loadMesswerte()
     const ids = new Set(aktuell.map((m) => m.id))
     const neu = importWerte.filter((m) => !ids.has(m.id))
     const updated = [...aktuell, ...neu]
     await saveMesswerte(updated)
     setMesswerte(updated)
-    const z = await loadZustaende()
-    await updateZustaende([...z, ...importZustaende.filter((x) => !z.includes(x))])
+    await updateListen(listenZusammenfuehren(await loadListen(), importListen))
     return { neu: neu.length }
   }
 
@@ -71,15 +80,20 @@ export default function App() {
   return (
     <div className="app">
       <main className="content">
-        {tab === 'erfassen' && <Erfassen messwerte={messwerte} zustaende={zustaende} onSave={addMesswerte} />}
-        {tab === 'verlauf' && <Verlauf messwerte={messwerte} onDelete={deleteMesswert} />}
-        {tab === 'daten' && (
-          <Daten
+        {ERFASSUNGS_TABS.some((t) => t.id === tab) && (
+          <Erfassen
+            key={tab}
+            tab={tab as TabId}
             messwerte={messwerte}
-            zustaende={zustaende}
-            onImport={importDaten}
-            onZustaendeChange={updateZustaende}
+            listen={listen}
+            entwurf={entwurf}
+            onEntwurfChange={setEntwurf}
+            onSave={addMesswerte}
           />
+        )}
+        {tab === 'verlauf' && <Verlauf messwerte={messwerte} onDelete={deleteMesswerte} />}
+        {tab === 'daten' && (
+          <Daten messwerte={messwerte} listen={listen} onImport={importDaten} onListenChange={updateListen} />
         )}
       </main>
       <nav className="tabbar">

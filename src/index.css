@@ -147,12 +147,13 @@ button.primary {
 
 .segmented {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 .segmented button {
-  flex: 1;
-  padding: 0.6rem;
+  flex: 1 1 auto;
+  padding: 0.6rem 0.5rem;
 }
 
 .segmented button.active {
@@ -173,8 +174,45 @@ button.primary {
 }
 
 .einheit {
-  width: 2.2rem;
+  width: 1.8rem;
   color: #aaa;
+}
+
+.vorschau {
+  color: var(--akzent-hell);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.vorschau.warnung {
+  color: #f07070;
+  font-weight: 600;
+}
+
+.form label.auffuellen {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.auffuellen input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.hinweis-klein {
+  font-size: 0.75rem;
+  color: #999;
+}
+
+.geraet.ohne-rahmen {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+textarea {
+  resize: vertical;
 }
 
 .gelegentlich {
@@ -269,6 +307,32 @@ button.primary {
   font-variant-numeric: tabular-nums;
 }
 
+.eintrag-text {
+  flex: 2;
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+}
+
+.listen-pflege {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.listen-pflege summary {
+  cursor: pointer;
+  padding: 0.3rem 0;
+}
+
+.listen-pflege[open] > * + * {
+  margin-top: 0.4rem;
+}
+
+.anzahl {
+  color: #888;
+  font-size: 0.85rem;
+}
+
 button.loeschen {
   padding: 0.1rem 0.5rem;
   border: none;
@@ -317,7 +381,7 @@ button.loeschen {
   background: #1a1a1a;
   color: #aaa;
   padding: 0.9rem 0.1rem;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
 }
 
 .tabbar button.active {
