@@ -7,7 +7,7 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 
 **Registerkarte Geräte**
 - *AL-KO Luftheizgerät:* Betriebsart (Komfort/Aus), Stufe (0/1/2), SUP-Temperatur min und max, Raumfühler, Vorlauf
-- *P5 Pellet Kessel:* Zustand (Liste), Temperatur, Sollansteuerung (%);
+- *P5 Pellet Kessel:* Zustand (Liste), Temperatur, Sollansteuerung (%), Vorrat (dasselbe Feld wie auf *Lauf*);
   gelegentlich: Abgastemperatur, Restsauerstoff (%), Rücklauftemperatur
 - *Pufferspeicher:* Ladezustand (%), Fühler A / H und E / J, Zustand (Liste)
 

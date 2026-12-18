@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type Dispatch, type KeyboardEvent, type SetStateAction } from 'react'
 import {
+  AUCH_ANZEIGEN,
   ERFASSUNGS_TABS,
   FELD_NACH_ID,
   FELDER,
@@ -160,7 +161,24 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
     if (!roh) return
     if (feld.typ === 'zahl') {
       const n = zahlAuswerten(feld, roh)
-      if (n !== null) await sofortSpeichern(feld, n)
+      if (n === null) return
+      if (feld.id === 'lauf_vorrat' && entwurf.auffuellen) {
+        // Vorrat mit Auffüllen: Vorrat vorher + Nachfüllmenge, gleicher Zeitstempel
+        if (n > VORRAT_VOLL_KG) {
+          setFehler({ feld: feld.id, text: `Der Vorrat liegt schon über ${VORRAT_VOLL_KG} kg – Auffüllen nicht möglich.` })
+          return
+        }
+        const zeit = aktuelleZeit()
+        const menge = Math.round((VORRAT_VOLL_KG - n) * 1000) / 1000
+        await speichern([
+          { id: neueId(), zeit, feld: feld.id, wert: n },
+          { id: neueId(), zeit, feld: 'lauf_nachgefuellt', wert: menge },
+        ])
+        leere([feld.id])
+        onEntwurfChange((e) => ({ ...e, auffuellen: false }))
+        return
+      }
+      await sofortSpeichern(feld, n)
     } else {
       await sofortSpeichern(feld, roh)
     }
@@ -380,7 +398,9 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
             />
             {feld.einheit && <span className="einheit">{feld.einheit}</span>}
             {feld.id === 'lauf_vorrat' && (
-              <label className="auffuellen">
+              // mousedown abfangen: das Antippen des Kästchens soll das Vorrat-Feld nicht
+              // verlassen (und damit auf der Karte Geräte nicht schon ohne Auffüllen speichern)
+              <label className="auffuellen" onMouseDown={(e) => e.preventDefault()}>
                 <input
                   type="checkbox"
                   checked={entwurf.auffuellen}
@@ -454,6 +474,7 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
       } else if (zeile.felder[0] === feld.id) {
         ergebnis.push(zeilenBlock(zeile.label, zeile.felder.map((id) => FELD_NACH_ID[id])))
       }
+      for (const a of AUCH_ANZEIGEN.filter((x) => x.nach === feld.id)) ergebnis.push(feldBlock(FELD_NACH_ID[a.feld]))
     }
     return ergebnis
   }

@@ -152,6 +152,14 @@ export const ZEILEN: { label: string; felder: string[] }[] = [
   { label: 'Gemeindehaus', felder: ['hk_gemeindehaus_soll', 'hk_gemeindehaus_ist'] },
 ]
 
+/**
+ * Felder, die zusätzlich in einer anderen Gruppe angezeigt werden (direkt nach `nach`).
+ * Es bleibt dasselbe Feld: gleiche Werte, gleicher Verlauf.
+ */
+export const AUCH_ANZEIGEN: { feld: string; gruppe: GruppeId; nach: string }[] = [
+  { feld: 'lauf_vorrat', gruppe: 'p5', nach: 'p5_sollansteuerung' },
+]
+
 /** Zeitraum, in dem ein neuer Wert frühere Einträge desselben Felds ersetzt (Fehlerkorrektur) */
 export const KORREKTUR_SEKUNDEN = 20
 
