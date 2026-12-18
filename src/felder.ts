@@ -1,12 +1,11 @@
 // Definition aller erfassten Größen. Neue Größen werden hier ergänzt –
 // Formular, Verlauf und Export richten sich automatisch danach.
 
-export type TabId = 'geraete' | 'lauf' | 'gottesdienst'
+export type TabId = 'geraete' | 'lauf'
 
 export const ERFASSUNGS_TABS: { id: TabId; label: string }[] = [
   { id: 'geraete', label: 'Geräte' },
   { id: 'lauf', label: 'Lauf' },
-  { id: 'gottesdienst', label: 'Gottesdienst' },
 ]
 
 export type GruppeId = 'alko' | 'p5' | 'puffer' | 'lauf' | 'gottesdienst' | 'notiz'
@@ -25,7 +24,7 @@ export const GRUPPEN: Gruppe[] = [
   { id: 'p5', name: 'P5 Pellet Kessel', kurz: 'P5', tab: 'geraete' },
   { id: 'puffer', name: 'Pufferspeicher', kurz: 'Puffer', tab: 'geraete' },
   { id: 'lauf', name: 'Lauf', kurz: 'Lauf', tab: 'lauf' },
-  { id: 'gottesdienst', name: 'Gottesdienst', kurz: 'Gottesdienst', tab: 'gottesdienst' },
+  { id: 'gottesdienst', name: 'Gottesdienst', kurz: 'Gottesdienst', tab: 'lauf' },
   { id: 'notiz', name: 'Freitext', kurz: 'Freitext', tab: null },
 ]
 
@@ -57,6 +56,8 @@ export interface ZahlFeld extends FeldBasis {
   einheit: string
   /** feste Nachkommastellen; ohne Angabe: wie eingegeben (max. 3) */
   dezimalen?: number
+  /** Eingabe ohne Komma wird durch 10 geteilt (141 → 14,1); Plausibilitätsgrenze 100 */
+  zehntel?: boolean
 }
 
 export interface TextFeld extends FeldBasis {
@@ -72,6 +73,7 @@ const temp = (id: string, gruppe: GruppeId, label: string, gelegentlich?: boolea
   typ: 'zahl',
   einheit: '°C',
   dezimalen: 1,
+  zehntel: true,
   gelegentlich,
 })
 
@@ -86,7 +88,8 @@ export const FELDER: Feld[] = [
   { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
   temp('p5_temperatur', 'p5', 'Temperatur'),
   { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
-  temp('p5_abgas', 'p5', 'Abgastemperatur', true),
+  // Abgastemperatur: ohne ÷10-Regel und ohne 100-°C-Grenze (liegt oft darüber)
+  { id: 'p5_abgas', gruppe: 'p5', label: 'Abgastemperatur', typ: 'zahl', einheit: '°C', dezimalen: 1, gelegentlich: true },
   { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, gelegentlich: true },
   temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', true),
 
@@ -129,9 +132,9 @@ export function feldTitel(f: Feld): string {
   return f.gruppe === 'notiz' ? f.label : `${gruppe(f.gruppe).kurz} · ${f.label}`
 }
 
-/** Temperaturfelder: Eingabe ohne Komma wird durch 10 geteilt (141 → 14,1) */
+/** Temperaturfelder mit ÷10-Regel: Eingabe ohne Komma wird durch 10 geteilt (141 → 14,1) */
 export function istTemperatur(f: Feld): f is ZahlFeld {
-  return f.typ === 'zahl' && f.einheit === '°C'
+  return f.typ === 'zahl' && f.zehntel === true
 }
 
 export const TEMPERATUR_PLAUSIBEL_MAX = 100

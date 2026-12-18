@@ -12,9 +12,8 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 - *Pufferspeicher:* Ladezustand (Liste), Fühler A / E / H / J, Zustand (Liste)
 
 **Registerkarte Lauf:** Betriebsstunden, Brennerstarts, Gesamtverbrauch (t), Tageszähler (t), Vorrat (kg)
-– mit „Auffüllen“: eingetragen wird der Vorrat vor dem Auffüllen, zusätzlich gespeichert die Nachfüllmenge bis 95 kg
-
-**Registerkarte Gottesdienst:** Besucherzahl, Empfinden (zu kalt / kühl / ausreichend / angenehm / zu warm)
+– mit „Auffüllen“: eingetragen wird der Vorrat vor dem Auffüllen, zusätzlich gespeichert die Nachfüllmenge bis 95 kg;
+außerdem *Gottesdienst:* Besucherzahl, Empfinden (zu kalt / kühl / ausreichend / angenehm / zu warm)
 
 **Freitext** steht am Ende jeder Erfassungs-Registerkarte.
 
@@ -22,6 +21,7 @@ Listen („Liste“) werden im Gebrauch erweitert und unter *Daten* gepflegt.
 
 Temperaturen haben immer eine Nachkommastelle: ohne Komma eingegeben wird durch 10 geteilt
 (`141` → 14,1 °C, `150` → 15,0 °C). Werte über 100 °C werden nur nach Rückfrage gespeichert.
+Ausgenommen ist die Abgastemperatur: sie wird so übernommen, wie sie eingegeben wird.
 
 Neue Größen werden in [`src/felder.ts`](src/felder.ts) ergänzt.
 
