@@ -24,6 +24,7 @@ import {
   zeitstempelAusInput,
   zeitstempelZuInput,
 } from '../format'
+import { gleicherEintrag, korrekturFrage, korrigierterEintrag } from '../tippfehler'
 import type { Entwurf, Listen, Messwert } from '../types'
 
 interface Props {
@@ -34,6 +35,8 @@ interface Props {
   onEntwurfChange: Dispatch<SetStateAction<Entwurf>>
   /** speichert und gibt die Zahl der per 20-Sekunden-Regel ersetzten Einträge zurück */
   onSave: (neue: Messwert[], neueListeneintraege: Listen) => Promise<number>
+  /** Schreibfehler eines Listeneintrags korrigieren; gibt die Zahl der angepassten Werte zurück */
+  onListenKorrektur: (feldId: string, alt: string, neu: string) => Promise<number>
 }
 
 const NEUER_EINTRAG = '__neu__'
@@ -42,7 +45,7 @@ const NEUER_EINTRAG = '__neu__'
  * Karten mit „sofort“ (Messreihen) speichern jedes Feld beim Antippen bzw. Verlassen;
  * die übrigen sammeln die Eingaben und speichern sie gemeinsam mit „Speichern“.
  */
-export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfChange, onSave }: Props) {
+export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfChange, onSave, onListenKorrektur }: Props) {
   const [zeitManuell, setZeitManuell] = useState(false)
   const [zeitInput, setZeitInput] = useState(() => zeitstempelZuInput(zeitstempel()))
   const [meldung, setMeldung] = useState('')
@@ -147,12 +150,27 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
 
   async function neuerListeneintragVerlassen(feld: Feld) {
     if (!sofort) return
-    const wert = (entwurf.neu[feld.id] ?? '').trim()
-    if (!wert) {
+    const eingabe = (entwurf.neu[feld.id] ?? '').trim()
+    if (!eingabe) {
       leere([feld.id])
       return
     }
+    const wert = gleicherEintrag(eingabe, listen[feld.id] ?? []) ?? eingabe
+    if (await alsKorrektur(feld, wert)) return
     await sofortSpeichern(feld, wert, (listen[feld.id] ?? []).includes(wert) ? {} : { [feld.id]: [wert] })
+  }
+
+  /**
+   * Ist ein neuer Listeneintrag offensichtlich die Korrektur eines Schreibfehlers, wird nach
+   * Rückfrage nur die Liste (samt erfasster Werte) korrigiert – ohne neuen Zeitstempel.
+   */
+  async function alsKorrektur(feld: Feld, wert: string): Promise<boolean> {
+    const alt = korrigierterEintrag(wert, listen[feld.id] ?? [])
+    if (!alt || !confirm(korrekturFrage(alt, wert))) return false
+    const anzahl = await onListenKorrektur(feld.id, alt, wert)
+    leere([feld.id])
+    setMeldung(`✓ ${feld.label}: „${alt}“ → „${wert}“ korrigiert` + (anzahl ? ` (auch in ${anzahl} erfassten Werten)` : ''))
+    return true
   }
 
   // --- gesammelt speichern (Knopf „Speichern“) ---
@@ -168,6 +186,8 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
       let roh = (eingaben[feld.id] ?? '').trim()
       if (feld.typ === 'liste' && roh === NEUER_EINTRAG) {
         roh = (entwurf.neu[feld.id] ?? '').trim()
+        roh = gleicherEintrag(roh, listen[feld.id] ?? []) ?? roh
+        if (roh && (await alsKorrektur(feld, roh))) continue
         if (roh && !(listen[feld.id] ?? []).includes(roh)) neueListeneintraege[feld.id] = [roh]
       }
       if (roh === '') continue

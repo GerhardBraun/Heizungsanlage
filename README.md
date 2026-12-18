@@ -18,6 +18,10 @@ außerdem *Gottesdienst:* Besucherzahl, Empfinden (zu kalt / kühl / ausreichend
 **Freitext** steht am Ende jeder Erfassungs-Registerkarte.
 
 Listen („Liste“) werden im Gebrauch erweitert und unter *Daten* gepflegt.
+Ist ein neuer Eintrag offensichtlich die Korrektur eines Schreibfehlers eines bestehenden
+(ein bis zwei Buchstaben vertauscht, fehlend, zu viel oder falsch; abweichende Zahlen zählen nie),
+fragt die App nach und korrigiert dann nur die Liste und die damit erfassten Werte – ohne neuen
+Zeitstempel. Weicht die Eingabe nur in Groß-/Kleinschreibung ab, gilt der bestehende Eintrag.
 
 Temperaturen haben immer eine Nachkommastelle: ohne Komma eingegeben wird durch 10 geteilt
 (`141` → 14,1 °C, `150` → 15,0 °C). Werte über 100 °C werden nur nach Rückfrage gespeichert.

@@ -77,6 +77,25 @@ export default function App() {
     return ersetzt.size
   }
 
+  /**
+   * Schreibfehler in einer Auswahlliste korrigieren: Eintrag umbenennen und die damit
+   * erfassten Werte mitkorrigieren (ohne neuen Zeitstempel). Gibt die Zahl der Werte zurück.
+   */
+  async function korrigiereListeneintrag(feldId: string, alt: string, neu: string): Promise<number> {
+    const l = await loadListen()
+    const liste = (l[feldId] ?? []).map((x) => (x === alt ? neu : x))
+    await updateListen({ ...l, [feldId]: liste.filter((x, i) => liste.indexOf(x) === i) })
+    let anzahl = 0
+    const updated = (await loadMesswerte()).map((m) => {
+      if (m.feld !== feldId || m.wert !== alt) return m
+      anzahl++
+      return { ...m, wert: neu }
+    })
+    await saveMesswerte(updated)
+    setMesswerte(updated)
+    return anzahl
+  }
+
   async function deleteMesswerte(ids: string[]) {
     const updated = (await loadMesswerte()).filter((m) => !ids.includes(m.id))
     await saveMesswerte(updated)
@@ -110,11 +129,12 @@ export default function App() {
             entwurf={entwurf}
             onEntwurfChange={setEntwurf}
             onSave={addMesswerte}
+            onListenKorrektur={korrigiereListeneintrag}
           />
         )}
         {tab === 'verlauf' && <Verlauf messwerte={messwerte} onDelete={deleteMesswerte} />}
         {tab === 'daten' && (
-          <Daten messwerte={messwerte} listen={listen} onImport={importDaten} onListenChange={updateListen} />
+          <Daten messwerte={messwerte} listen={listen} onImport={importDaten} onListenChange={updateListen} onListenKorrektur={korrigiereListeneintrag} />
         )}
       </main>
       <nav className="tabbar">

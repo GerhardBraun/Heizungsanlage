@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { FELDER, LISTEN_FELDER, feldTitel, type ListenFeld } from '../felder'
 import { formatZahl, zeitstempel } from '../format'
+import { gleicherEintrag, korrekturFrage, korrigierterEintrag } from '../tippfehler'
 import type { Listen, Messwert } from '../types'
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
   listen: Listen
   onImport: (messwerte: Messwert[], listen: Listen) => Promise<{ neu: number }>
   onListenChange: (listen: Listen) => Promise<void>
+  onListenKorrektur: (feldId: string, alt: string, neu: string) => Promise<number>
 }
 
 function csvZelle(s: string): string {
@@ -46,7 +48,7 @@ function herunterladen(inhalt: string, name: string, typ: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export default function Daten({ messwerte, listen, onImport, onListenChange }: Props) {
+export default function Daten({ messwerte, listen, onImport, onListenChange, onListenKorrektur }: Props) {
   const [importText, setImportText] = useState('')
   const [meldung, setMeldung] = useState('')
 
@@ -141,6 +143,10 @@ export default function Daten({ messwerte, listen, onImport, onListenChange }: P
           feld={f}
           eintraege={listen[f.id] ?? []}
           onChange={(neu) => onListenChange({ ...listen, [f.id]: neu })}
+          onKorrektur={async (alt, neu) => {
+            const n = await onListenKorrektur(f.id, alt, neu)
+            setMeldung(`„${alt}“ → „${neu}“ korrigiert` + (n ? ` (auch in ${n} erfassten Werten).` : '.'))
+          }}
         />
       ))}
     </div>
@@ -151,17 +157,21 @@ function ListenPflege({
   feld,
   eintraege,
   onChange,
+  onKorrektur,
 }: {
   feld: ListenFeld
   eintraege: string[]
   onChange: (eintraege: string[]) => Promise<void>
+  onKorrektur: (alt: string, neu: string) => Promise<void>
 }) {
   const [neuer, setNeuer] = useState('')
 
   async function hinzufuegen() {
     const z = neuer.trim()
-    if (!z || eintraege.includes(z)) return
-    await onChange([...eintraege, z])
+    if (!z || gleicherEintrag(z, eintraege)) return
+    const alt = korrigierterEintrag(z, eintraege)
+    if (alt && confirm(korrekturFrage(alt, z))) await onKorrektur(alt, z)
+    else await onChange([...eintraege, z])
     setNeuer('')
   }
 
