@@ -360,6 +360,13 @@ textarea {
   padding-left: 8.1rem;
 }
 
+.zeilen-titel {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ddd;
+  margin-top: 0.2rem;
+}
+
 /* mehrere Felder in einer Zeile */
 .feld-eingabe.mehrfach {
   display: flex;

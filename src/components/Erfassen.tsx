@@ -441,22 +441,28 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
   }
 
   /** mehrere Felder in einer Zeile (siehe ZEILEN) */
-  function zeilenBlock(label: string, felder: Feld[]) {
+  function zeilenBlock(label: string, titel: string | undefined, plaetze: (Feld | null)[]) {
+    const felder = plaetze.filter((x): x is Feld => !!x)
     const f = felder.find((x) => fehler?.feld === x.id)
     return (
       <div key={felder[0].id} className="feld">
+        {titel && <div className="zeilen-titel">{titel}</div>}
         <div className="feld-zeile">
           <div className="feld-kopf">
             <span className="feld-label">{label}</span>
             {alter(felder)}
           </div>
           <div className="feld-eingabe mehrfach">
-            {felder.map((x) => (
-              <div key={x.id} className="teilfeld">
-                <span className="teil-label">{x.kurz}</span>
-                {eingabe(x)}
-              </div>
-            ))}
+            {plaetze.map((x, i) =>
+              x ? (
+                <div key={x.id} className="teilfeld">
+                  <span className="teil-label">{x.kurz}</span>
+                  {eingabe(x)}
+                </div>
+              ) : (
+                <div key={`leer${i}`} className="teilfeld" />
+              ),
+            )}
           </div>
         </div>
         {f && <span className="fehler-klein">{fehler?.text}</span>}
@@ -472,7 +478,7 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
       if (!zeile) {
         ergebnis.push(feldBlock(feld))
       } else if (zeile.felder[0] === feld.id) {
-        ergebnis.push(zeilenBlock(zeile.label, zeile.felder.map((id) => FELD_NACH_ID[id])))
+        ergebnis.push(zeilenBlock(zeile.label, zeile.titel, zeile.felder.map((id) => (id ? FELD_NACH_ID[id] : null))))
       }
       for (const a of AUCH_ANZEIGEN.filter((x) => x.nach === feld.id)) ergebnis.push(feldBlock(FELD_NACH_ID[a.feld]))
     }

@@ -14,14 +14,18 @@ const SERIEN_FARBEN = ['#338ced', '#e76624', '#00a888', '#d28e05']
 const STRICHELUNG = [undefined, undefined, undefined, '6 4']
 
 /**
- * Heizkreise: je Haus eine Farbe, Soll gestrichelt, Ist durchgezogen – so bleiben es drei Farben
- * (die ersten drei bestehen die Prüfung auch für alle Paare).
+ * Heizkreise: je Haus eine Farbe – Vorlauf durchgezogen, Soll gestrichelt, Rücklauf gepunktet –
+ * so bleiben es drei Farben (die ersten drei bestehen die Prüfung auch für alle Paare).
  */
+const GESTRICHELT = '6 4'
+const GEPUNKTET = '1.5 3.5'
 const EIGENER_STIL: Record<string, { farbe: number; strich?: string }> = {
-  hk_pfarrhaus_soll: { farbe: 0, strich: '6 4' },
   hk_pfarrhaus_ist: { farbe: 0 },
-  hk_gemeindehaus_soll: { farbe: 1, strich: '6 4' },
+  hk_pfarrhaus_soll: { farbe: 0, strich: GESTRICHELT },
+  hk_pfarrhaus_ruecklauf: { farbe: 0, strich: GEPUNKTET },
   hk_gemeindehaus_ist: { farbe: 1 },
+  hk_gemeindehaus_soll: { farbe: 1, strich: GESTRICHELT },
+  hk_gemeindehaus_ruecklauf: { farbe: 1, strich: GEPUNKTET },
   hk_aussen: { farbe: 2 },
 }
 
@@ -37,10 +41,12 @@ const KURZNAME: Record<string, string> = {
   puffer_e: 'E',
   puffer_h: 'H',
   puffer_j: 'J',
+  hk_pfarrhaus_ist: 'Pfarrh. VL',
   hk_pfarrhaus_soll: 'Pfarrh. Soll',
-  hk_pfarrhaus_ist: 'Pfarrh. Ist',
+  hk_pfarrhaus_ruecklauf: 'Pfarrh. RL',
+  hk_gemeindehaus_ist: 'Gem.h. VL',
   hk_gemeindehaus_soll: 'Gem.h. Soll',
-  hk_gemeindehaus_ist: 'Gem.h. Ist',
+  hk_gemeindehaus_ruecklauf: 'Gem.h. RL',
   hk_aussen: 'Außen',
 }
 
@@ -331,7 +337,7 @@ export default function TempGrafik({ messwerte }: { messwerte: Messwert[] }) {
             {hoverWerte.map(({ s, p }) => (
               <div key={s.feld.id} className="tooltip-zeile">
                 <svg width="12" height="6" aria-hidden="true">
-                  <line x1="0" y1="3" x2="12" y2="3" stroke={s.farbe} strokeWidth="2" strokeDasharray={s.strich ? '3 2' : undefined} />
+                  <line x1="0" y1="3" x2="12" y2="3" stroke={s.farbe} strokeWidth="2" strokeDasharray={s.strich === GEPUNKTET ? s.strich : s.strich ? '3 2' : undefined} />
                 </svg>
                 <span>{s.name}</span>
                 <span className="tooltip-wert">{formatZahl(p.v, 1)} °C</span>

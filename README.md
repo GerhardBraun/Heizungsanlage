@@ -9,9 +9,9 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 - *AL-KO Luftheizgerät:* Betriebsart (Komfort/Aus), Stufe (0/1/2), SUP-Temperatur min und max, Raumfühler, Vorlauf
 - *P5 Pellet Kessel:* Zustand (Liste), Temperatur, Sollansteuerung (%), Vorrat (dasselbe Feld wie auf *Lauf*);
   gelegentlich: Abgastemperatur, Restsauerstoff (%), Rücklauftemperatur
-- *Pufferspeicher:* Ladezustand (%), Fühler A / H und E / J, Zustand (Liste)
+- *Pufferspeicher:* Ladezustand (%), Fühler A / H und E / J, Ladeaktivität (Liste)
 
-**Registerkarte Heizkreise:** Pfarrhaus Soll/Ist, Gemeindehaus Soll/Ist, Außentemperatur (°C)
+**Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf (Ist) und Soll, darunter Rücklauf; Außentemperatur (°C)
 
 **Registerkarte Lauf:** Betriebsstunden, Brennerstarts, Gesamtverbrauch (t), Tageszähler (t), Vorrat (kg)
 – mit „Auffüllen“: eingetragen wird der Vorrat vor dem Auffüllen, zusätzlich gespeichert die Nachfüllmenge bis 95 kg;
@@ -39,7 +39,7 @@ Die Karten *Heizkreise* und *Lauf* (mit Gottesdienst) sammeln die Eingaben und s
 ersetzen die letzten Stellen des letzten Stands, mit Übertrag (letzter 1234,8: `5` → 1235,5,
 `47` → 1244,7); mit Komma gilt der Wert, wie er eingegeben ist.
 
-**Verlauf:** Grafik der Temperaturen je Bereich (AL-KO, P5, Puffer, Heizkreise – dort Soll gestrichelt, Ist durchgezogen) über 24 Std. / 7 / 30 Tage / alles,
+**Verlauf:** Grafik der Temperaturen je Bereich (AL-KO, P5, Puffer, Heizkreise – dort je Haus eine Farbe: Vorlauf durchgezogen, Soll gestrichelt, Rücklauf gepunktet) über 24 Std. / 7 / 30 Tage / alles,
 mit Werten beim Antippen; darunter alle Einträge.
 
 Neue Größen werden in [`src/felder.ts`](src/felder.ts) ergänzt.

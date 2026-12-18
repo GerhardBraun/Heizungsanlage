@@ -113,12 +113,15 @@ export const FELDER: Feld[] = [
   temp('puffer_e', 'puffer', 'Fühler E', false, 'E'),
   temp('puffer_h', 'puffer', 'Fühler H', false, 'H'),
   temp('puffer_j', 'puffer', 'Fühler J', false, 'J'),
-  { id: 'puffer_zustand', gruppe: 'puffer', label: 'Zustand', typ: 'liste' },
+  { id: 'puffer_zustand', gruppe: 'puffer', label: 'Ladeaktivität', typ: 'liste' },
 
+  // Reihenfolge wie auf dem Kesseldisplay: zuerst Ist (Vorlauf), dann Soll; *_ist = Vorlauf
+  temp('hk_pfarrhaus_ist', 'heizkreise', 'Pfarrhaus Vorlauf'),
   temp('hk_pfarrhaus_soll', 'heizkreise', 'Pfarrhaus Soll', false, 'Soll'),
-  temp('hk_pfarrhaus_ist', 'heizkreise', 'Pfarrhaus Ist', false, 'Ist'),
+  temp('hk_pfarrhaus_ruecklauf', 'heizkreise', 'Pfarrhaus Rücklauf'),
+  temp('hk_gemeindehaus_ist', 'heizkreise', 'Gemeindehaus Vorlauf'),
   temp('hk_gemeindehaus_soll', 'heizkreise', 'Gemeindehaus Soll', false, 'Soll'),
-  temp('hk_gemeindehaus_ist', 'heizkreise', 'Gemeindehaus Ist', false, 'Ist'),
+  temp('hk_gemeindehaus_ruecklauf', 'heizkreise', 'Gemeindehaus Rücklauf'),
   temp('hk_aussen', 'heizkreise', 'Außentemperatur'),
 
   { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 1, fortlaufend: true },
@@ -143,13 +146,16 @@ export const FELDER: Feld[] = [
 /**
  * Felder, die im Formular gemeinsam in einer Zeile stehen. Die Zeile erscheint an der Stelle
  * ihres ersten Felds in FELDER; die Reihenfolge in FELDER bestimmt weiter Verlauf und Export.
+ * null = leerer Platz (damit Felder untereinander gleich breit bleiben); titel = Überschrift darüber.
  */
-export const ZEILEN: { label: string; felder: string[] }[] = [
+export const ZEILEN: { label: string; titel?: string; felder: (string | null)[] }[] = [
   { label: 'SUP-Temperatur', felder: ['alko_sup_min', 'alko_sup_max'] },
   { label: 'Fühler', felder: ['puffer_a', 'puffer_h'] },
   { label: '', felder: ['puffer_e', 'puffer_j'] },
-  { label: 'Pfarrhaus', felder: ['hk_pfarrhaus_soll', 'hk_pfarrhaus_ist'] },
-  { label: 'Gemeindehaus', felder: ['hk_gemeindehaus_soll', 'hk_gemeindehaus_ist'] },
+  { label: 'Vorlauf', titel: 'Pfarrhaus', felder: ['hk_pfarrhaus_ist', 'hk_pfarrhaus_soll'] },
+  { label: 'Rücklauf', felder: ['hk_pfarrhaus_ruecklauf', null] },
+  { label: 'Vorlauf', titel: 'Gemeindehaus', felder: ['hk_gemeindehaus_ist', 'hk_gemeindehaus_soll'] },
+  { label: 'Rücklauf', felder: ['hk_gemeindehaus_ruecklauf', null] },
 ]
 
 /**
