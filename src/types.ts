@@ -21,7 +21,8 @@ export interface Entwurf {
   eingaben: Eingaben
   /** Text für „neuer Eintrag“ je Listenfeld */
   neu: Eingaben
-  auffuellen: boolean
+  /** angekreuztes Ereignis-Kästchen je Feld (siehe EREIGNISSE): Ereignis oder dessen Rücknahme */
+  aktion: Record<string, 'ereignis' | 'rueckgaengig'>
 }
 
-export const LEERER_ENTWURF: Entwurf = { eingaben: {}, neu: {}, auffuellen: false }
+export const LEERER_ENTWURF: Entwurf = { eingaben: {}, neu: {}, aktion: {} }

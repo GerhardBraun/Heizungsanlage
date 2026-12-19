@@ -37,6 +37,51 @@ export const GRUPPEN: Gruppe[] = [
 /** Füllmenge des Vorratsbehälters nach dem Auffüllen */
 export const VORRAT_VOLL_KG = 95
 
+/**
+ * Ereignisse an einem Feld (Kästchen neben dem Feld): eingetragen wird der Stand *vor* dem
+ * Ereignis; zusätzlich wird das Ereignisfeld (berechnet) mit gleichem Zeitstempel gespeichert.
+ * Danach gilt `danach` als aktueller Stand (Platzhalter, Kurzeingabe, „unverändert“).
+ */
+export interface Ereignis {
+  feld: string
+  ereignisFeld: string
+  /** Beschriftung des Kästchens */
+  label: string
+  /** „aufgefüllt“ – für Meldungen und die Altersangabe */
+  partizip: string
+  danach: number
+  /** Wert des Ereignisfelds aus dem Stand vorher */
+  menge: (vorher: number) => number
+  /** Fehlermeldung, wenn der Stand vorher das Ereignis nicht zulässt */
+  pruefe?: (vorher: number) => string | null
+  hinweis: string
+}
+
+export const EREIGNISSE: Ereignis[] = [
+  {
+    feld: 'lauf_vorrat',
+    ereignisFeld: 'lauf_nachgefuellt',
+    label: 'Auffüllen',
+    partizip: 'aufgefüllt',
+    danach: VORRAT_VOLL_KG,
+    menge: (vorher) => Math.round((VORRAT_VOLL_KG - vorher) * 1000) / 1000,
+    pruefe: (vorher) =>
+      vorher > VORRAT_VOLL_KG ? `Der Vorrat liegt schon über ${VORRAT_VOLL_KG} kg – Auffüllen nicht möglich.` : null,
+    hinweis: `Eingetragen wird der Vorrat vor dem Auffüllen; danach ${VORRAT_VOLL_KG} kg.`,
+  },
+  {
+    feld: 'lauf_tageszaehler',
+    ereignisFeld: 'lauf_tageszaehler_zurueckgesetzt',
+    label: 'Zurücksetzen',
+    partizip: 'zurückgesetzt',
+    danach: 0,
+    menge: (vorher) => vorher,
+    hinweis: 'Eingetragen wird der Tageszähler vor dem Zurücksetzen; danach 0,00 t.',
+  },
+]
+
+export const EREIGNIS_ZU: Record<string, Ereignis> = Object.fromEntries(EREIGNISSE.map((e) => [e.feld, e]))
+
 interface FeldBasis {
   id: string
   gruppe: GruppeId
@@ -129,9 +174,10 @@ export const FELDER: Feld[] = [
   temp('hk_aussen', 'heizkreise', 'Außentemperatur'),
 
   { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 1, fortlaufend: true, unveraendert: true },
-  { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0, unveraendert: true },
-  { id: 'lauf_gesamtverbrauch', gruppe: 'lauf', label: 'Gesamtverbrauch', typ: 'zahl', einheit: 't', unveraendert: true },
-  { id: 'lauf_tageszaehler', gruppe: 'lauf', label: 'Tageszähler', typ: 'zahl', einheit: 't', unveraendert: true },
+  { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0, fortlaufend: true, unveraendert: true },
+  { id: 'lauf_gesamtverbrauch', gruppe: 'lauf', label: 'Gesamtverbrauch', typ: 'zahl', einheit: 't', dezimalen: 2, fortlaufend: true, unveraendert: true },
+  { id: 'lauf_tageszaehler', gruppe: 'lauf', label: 'Tageszähler', typ: 'zahl', einheit: 't', dezimalen: 2, fortlaufend: true, unveraendert: true },
+  { id: 'lauf_tageszaehler_zurueckgesetzt', gruppe: 'lauf', label: 'Zurückgesetzt (Stand davor)', typ: 'zahl', einheit: 't', dezimalen: 2, berechnet: true },
   { id: 'lauf_vorrat', gruppe: 'lauf', label: 'Vorrat', typ: 'zahl', einheit: 'kg', unveraendert: true },
   { id: 'lauf_nachgefuellt', gruppe: 'lauf', label: 'Nachgefüllt', typ: 'zahl', einheit: 'kg', berechnet: true },
 

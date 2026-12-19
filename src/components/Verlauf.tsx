@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { FELD_NACH_ID, FELDER, GRUPPEN, feldTitel, type GruppeId } from '../felder'
+import { EREIGNIS_ZU, FELD_NACH_ID, FELDER, GRUPPEN, feldTitel, type GruppeId } from '../felder'
 import { formatWert, formatZeit } from '../format'
 import TempGrafik from './TempGrafik'
 import type { Messwert } from '../types'
@@ -40,12 +40,12 @@ export default function Verlauf({ messwerte, onDelete }: Props) {
 
   async function loeschen(m: Messwert) {
     const f = FELD_NACH_ID[m.feld]
-    // mit dem Vorrat auch die zugehörige Nachfüllmenge löschen
-    const nach =
-      m.feld === 'lauf_vorrat'
-        ? messwerte.find((x) => x.feld === 'lauf_nachgefuellt' && x.zeit === m.zeit)
-        : undefined
-    const text = `${f?.label ?? m.feld} = ${formatWert(m)}${nach ? ` (und Nachgefüllt ${formatWert(nach)})` : ''}`
+    // mit dem Stand auch das zugehörige Ereignis löschen (Nachfüllmenge, Zurücksetzen)
+    const ereignis = EREIGNIS_ZU[m.feld]
+    const nach = ereignis
+      ? messwerte.find((x) => x.feld === ereignis.ereignisFeld && x.zeit === m.zeit)
+      : undefined
+    const text = `${f?.label ?? m.feld} = ${formatWert(m)}${nach && ereignis ? ` (und ${ereignis.partizip})` : ''}`
     if (confirm(`${text}\n(${formatZeit(m.zeit)})\n\nLöschen?`)) {
       await onDelete(nach ? [m.id, nach.id] : [m.id])
     }

@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState, type Dispatch, type KeyboardEvent, type SetStateAction } from 'react'
 import {
   AUCH_ANZEIGEN,
+  EREIGNIS_ZU,
+  EREIGNISSE,
   ERFASSUNGS_TABS,
   FELD_NACH_ID,
   FELDER,
   GRUPPEN,
   KORREKTUR_SEKUNDEN,
   TEMPERATUR_PLAUSIBEL_MAX,
-  VORRAT_VOLL_KG,
   ZEILEN,
   istTemperatur,
+  type Ereignis,
   type Feld,
   type TabId,
   type ZahlFeld,
@@ -18,6 +20,7 @@ import {
   formatMitEinheit,
   formatWert,
   formatZahl,
+  formatZeit,
   neueId,
   parseFeldZahl,
   vorWann,
@@ -36,6 +39,7 @@ interface Props {
   onEntwurfChange: Dispatch<SetStateAction<Entwurf>>
   /** speichert und gibt die Zahl der per 20-Sekunden-Regel ersetzten Einträge zurück */
   onSave: (neue: Messwert[], neueListeneintraege: Listen) => Promise<number>
+  onDelete: (ids: string[]) => Promise<void>
   /** Schreibfehler eines Listeneintrags korrigieren; gibt die Zahl der angepassten Werte zurück */
   onListenKorrektur: (feldId: string, alt: string, neu: string) => Promise<number>
 }
@@ -47,7 +51,16 @@ const AUFGEKLAPPT_KEY = 'heizung.aufgeklappt'
  * Karten mit „sofort“ (Messreihen) speichern jedes Feld beim Antippen bzw. Verlassen;
  * die übrigen sammeln die Eingaben und speichern sie gemeinsam mit „Speichern“.
  */
-export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfChange, onSave, onListenKorrektur }: Props) {
+export default function Erfassen({
+  tab,
+  messwerte,
+  listen,
+  entwurf,
+  onEntwurfChange,
+  onSave,
+  onDelete,
+  onListenKorrektur,
+}: Props) {
   const [zeitManuell, setZeitManuell] = useState(false)
   const [zeitInput, setZeitInput] = useState(() => zeitstempelZuInput(zeitstempel()))
   const [meldung, setMeldung] = useState('')
@@ -117,14 +130,14 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
     const ersetzt = await onSave(neue, neueListeneintraege)
     setBlink(neue.map((m) => m.feld))
     setFehler(null)
-    const eigene = neue.filter((m) => m.feld !== 'lauf_nachgefuellt')
-    const nach = neue.find((m) => m.feld === 'lauf_nachgefuellt')
+    const ereignisse = EREIGNISSE.filter((e) => neue.some((m) => m.feld === e.ereignisFeld))
+    const eigene = neue.filter((m) => !EREIGNISSE.some((e) => e.ereignisFeld === m.feld))
     const text =
       eigene.length > 2
         ? `${eigene.length} Werte`
         : eigene.map((m) => `${FELD_NACH_ID[m.feld]?.label ?? m.feld}: ${formatWert(m)}`).join(', ')
     setMeldung(
-      `✓ ${text}${nach ? ` · ${formatWert(nach)} nachgefüllt` : ''}` +
+      `✓ ${text}${ereignisse.map((e) => ` · ${FELD_NACH_ID[e.feld].label} ${e.partizip}`).join('')}` +
         (ersetzt ? ' – korrigiert' : ' – gespeichert') +
         (zeitManuell || !sofort ? ` (${neue[0].zeit})` : ''),
     )
@@ -132,8 +145,7 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
 
   /** Eingabe eines Zahlfelds auswerten; null bei Fehler oder abgelehnter Rückfrage */
   function zahlAuswerten(feld: ZahlFeld, roh: string): number | null {
-    const letzter = letzte[feld.id]
-    const n = parseFeldZahl(feld, roh, typeof letzter?.wert === 'number' ? letzter.wert : undefined)
+    const n = parseFeldZahl(feld, roh, stand(feld.id))
     if (n === null) {
       setFehler({ feld: feld.id, text: `${feld.label}: „${roh}“ ist keine gültige Zahl.` })
       return null
@@ -162,20 +174,15 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
     if (feld.typ === 'zahl') {
       const n = zahlAuswerten(feld, roh)
       if (n === null) return
-      if (feld.id === 'lauf_vorrat' && entwurf.auffuellen) {
-        // Vorrat mit Auffüllen: Vorrat vorher + Nachfüllmenge, gleicher Zeitstempel
-        if (n > VORRAT_VOLL_KG) {
-          setFehler({ feld: feld.id, text: `Der Vorrat liegt schon über ${VORRAT_VOLL_KG} kg – Auffüllen nicht möglich.` })
-          return
-        }
+      const e = EREIGNIS_ZU[feld.id]
+      if (e && entwurf.aktion[feld.id] === 'ereignis') {
+        // Stand vorher + Ereignis, gleicher Zeitstempel
         const zeit = aktuelleZeit()
-        const menge = Math.round((VORRAT_VOLL_KG - n) * 1000) / 1000
-        await speichern([
-          { id: neueId(), zeit, feld: feld.id, wert: n },
-          { id: neueId(), zeit, feld: 'lauf_nachgefuellt', wert: menge },
-        ])
+        const ev = ereignisEintrag(e, n, zeit)
+        if (!ev) return
+        await speichern([{ id: neueId(), zeit, feld: feld.id, wert: n }, ev])
         leere([feld.id])
-        onEntwurfChange((e) => ({ ...e, auffuellen: false }))
+        setzeAktion(feld.id, null)
         return
       }
       await sofortSpeichern(feld, n)
@@ -236,28 +243,88 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
       }
     }
 
-    // Auffüllen: Vorrat vorher = eingetragener Wert, nachgefüllt bis VORRAT_VOLL_KG
-    if (entwurf.auffuellen) {
-      const vorrat = neue.find((m) => m.feld === 'lauf_vorrat')
-      if (!vorrat) {
-        setFehler({ feld: 'lauf_vorrat', text: 'Zum Auffüllen bitte den Vorrat vor dem Auffüllen eintragen.' })
-        return
+    // Ereignisse (Auffüllen, Zurücksetzen) und deren Rücknahme
+    const rueckgaengig: { e: Ereignis; ev: Messwert }[] = []
+    for (const e of EREIGNISSE) {
+      if (!felderDesTabs.some((f) => f.id === e.feld)) continue
+      const aktion = entwurf.aktion[e.feld]
+      if (aktion === 'ereignis') {
+        const stand = neue.find((m) => m.feld === e.feld)
+        const name = FELD_NACH_ID[e.feld].label
+        if (!stand) {
+          setFehler({ feld: e.feld, text: `Zum ${e.label} bitte ${name} vor dem ${e.label} eintragen.` })
+          return
+        }
+        const ev = ereignisEintrag(e, stand.wert as number, zeit)
+        if (!ev) return
+        neue.push(ev)
+      } else if (aktion === 'rueckgaengig') {
+        const ev = aktuellesEreignis(e)
+        if (ev) rueckgaengig.push({ e, ev })
       }
-      if ((vorrat.wert as number) > VORRAT_VOLL_KG) {
-        setFehler({ feld: 'lauf_vorrat', text: `Der Vorrat liegt schon über ${VORRAT_VOLL_KG} kg – Auffüllen nicht möglich.` })
-        return
-      }
-      const menge = Math.round((VORRAT_VOLL_KG - (vorrat.wert as number)) * 1000) / 1000
-      neue.push({ id: neueId(), zeit, feld: 'lauf_nachgefuellt', wert: menge })
     }
 
-    if (!neue.length) {
+    if (!neue.length && !rueckgaengig.length) {
       setMeldung('Es wurde kein Wert eingegeben.')
       return
     }
-    await speichern(neue, neueListeneintraege)
+    if (rueckgaengig.length) {
+      await onDelete(rueckgaengig.map((x) => x.ev.id))
+      setBlink(rueckgaengig.map((x) => x.e.feld))
+    }
+    if (neue.length) await speichern(neue, neueListeneintraege)
+    if (rueckgaengig.length) {
+      const text = rueckgaengig.map((x) => `${FELD_NACH_ID[x.e.feld].label}: ${x.e.label} rückgängig gemacht`).join(', ')
+      setMeldung((m) => (neue.length ? `${m} · ${text}` : `✓ ${text}`))
+    }
     leere(felderDesTabs.map((f) => f.id))
-    onEntwurfChange((e) => ({ ...e, auffuellen: false }))
+    onEntwurfChange((e) => ({ ...e, aktion: {} }))
+  }
+
+  // --- Ereignisse (Auffüllen, Zurücksetzen) ---
+
+  /** Ereignis-Eintrag zum Stand vorher; null (mit Fehlermeldung), wenn nicht zulässig */
+  function ereignisEintrag(e: Ereignis, vorher: number, zeit: string): Messwert | null {
+    const problem = e.pruefe?.(vorher)
+    if (problem) {
+      setFehler({ feld: e.feld, text: problem })
+      return null
+    }
+    return { id: neueId(), zeit, feld: e.ereignisFeld, wert: e.menge(vorher) }
+  }
+
+  /** das Ereignis des zuletzt gespeicherten Stands – nur dieses kann rückgängig gemacht werden */
+  function aktuellesEreignis(e: Ereignis): Messwert | null {
+    const m = letzte[e.feld]
+    const ev = letzte[e.ereignisFeld]
+    return m && ev && ev.zeit === m.zeit ? ev : null
+  }
+
+  /** aktueller Stand eines Zahlfelds: nach einem Ereignis dessen Wert danach (95 kg, 0 t) */
+  function stand(feldId: string): number | undefined {
+    const e = EREIGNIS_ZU[feldId]
+    if (e && aktuellesEreignis(e)) return e.danach
+    const w = letzte[feldId]?.wert
+    return typeof w === 'number' ? w : undefined
+  }
+
+  function setzeAktion(feldId: string, aktion: 'ereignis' | 'rueckgaengig' | null) {
+    onEntwurfChange((x) => {
+      const neu = { ...x.aktion }
+      if (aktion) neu[feldId] = aktion
+      else delete neu[feldId]
+      return { ...x, aktion: neu }
+    })
+  }
+
+  /** „rückgängig“ auf Karten ohne Speichern-Knopf: sofort nach Rückfrage */
+  async function sofortRueckgaengig(e: Ereignis) {
+    const ev = aktuellesEreignis(e)
+    const name = FELD_NACH_ID[e.feld].label
+    if (!ev || !confirm(`${name}: das letzte ${e.label} (${formatZeit(ev.zeit)}) rückgängig machen?`)) return
+    await onDelete([ev.id])
+    setBlink([e.feld])
+    setMeldung(`✓ ${name}: ${e.label} rückgängig gemacht`)
   }
 
   // --- Darstellung ---
@@ -266,11 +333,8 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
   function platzhalter(feld: Feld): string {
     const m = letzte[feld.id]
     if (!m || feld.ohneLetztenWert) return ''
-    if (feld.id === 'lauf_vorrat') {
-      const nach = letzte['lauf_nachgefuellt']
-      if (nach && nach.zeit === m.zeit) return String(VORRAT_VOLL_KG)
-    }
-    if (feld.typ === 'zahl' && typeof m.wert === 'number') return formatZahl(m.wert, feld.dezimalen)
+    const n = stand(feld.id)
+    if (feld.typ === 'zahl' && n !== undefined) return formatZahl(n, feld.dezimalen)
     return String(m.wert)
   }
 
@@ -278,11 +342,9 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
   function letzterAlsEingabe(feld: Feld): string {
     const m = letzte[feld.id]
     if (!m) return ''
-    if (feld.id === 'lauf_vorrat') {
-      const nach = letzte['lauf_nachgefuellt']
-      if (nach && nach.zeit === m.zeit) return String(VORRAT_VOLL_KG)
-    }
-    return typeof m.wert === 'number' ? String(m.wert).replace('.', ',') : String(m.wert)
+    const n = stand(feld.id)
+    if (feld.typ === 'zahl' && n !== undefined) return formatZahl(n, feld.dezimalen).replace(/\./g, '')
+    return String(m.wert)
   }
 
   /** Alter des letzten Werts (bei Zeilen mit mehreren Feldern: des neuesten) */
@@ -290,11 +352,10 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
     const ms = felder.map((f) => letzte[f.id]).filter((m): m is Messwert => !!m)
     if (!ms.length) return null
     const neuester = ms.reduce((a, b) => (a.zeit > b.zeit ? a : b))
-    const nach = letzte['lauf_nachgefuellt']
-    const aufgefuellt = felder.some((f) => f.id === 'lauf_vorrat') && nach && nach.zeit === neuester.zeit
+    const e = felder.map((f) => EREIGNIS_ZU[f.id]).find((x) => x && aktuellesEreignis(x)?.zeit === neuester.zeit)
     return (
       <span className="zuletzt">
-        {aufgefuellt ? 'aufgefüllt ' : ''}
+        {e ? `${e.partizip} ` : ''}
         {vorWann(neuester.zeit)}
       </span>
     )
@@ -383,32 +444,41 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
         )
       case 'zahl': {
         // Vorschau, wie eine Kurzeingabe ausgelegt wird (Temperatur ohne Komma, Zählerstand)
-        const letzter = letzte[feld.id]?.wert
         const n =
           (istTemperatur(feld) || feld.fortlaufend) && wert.trim() && !/[.,]/.test(wert)
-            ? parseFeldZahl(feld, wert, typeof letzter === 'number' ? letzter : undefined)
+            ? parseFeldZahl(feld, wert, stand(feld.id))
             : null
         const zeigeVorschau = n !== null && formatZahl(n, feld.dezimalen) !== wert.trim()
         // „unverändert“ nur auf Karten mit Speichern-Knopf; dort rückt „Auffüllen“ in eine eigene Zeile
         const mitUnveraendert = feld.unveraendert && !sofort
         const letzterText = letzterAlsEingabe(feld)
-        const auffuellen = feld.id === 'lauf_vorrat' && (
-          // mousedown abfangen: das Antippen des Kästchens soll das Vorrat-Feld nicht
-          // verlassen (und damit auf der Karte Geräte nicht schon ohne Auffüllen speichern)
-          <label
-            className={mitUnveraendert ? 'auffuellen eigene-zeile' : 'auffuellen'}
-            onMouseDown={(e) => e.preventDefault()}
-          >
-            <input
-              type="checkbox"
-              checked={entwurf.auffuellen}
-              onChange={(e) => {
-                const an = e.target.checked
-                onEntwurfChange((x) => ({ ...x, auffuellen: an }))
-              }}
-            />
-            Auffüllen
-          </label>
+        const ereignis = EREIGNIS_ZU[feld.id]
+        const aktion = entwurf.aktion[feld.id]
+        const kaestchen = ereignis && (
+          // mousedown abfangen: das Antippen eines Kästchens soll das Feld nicht verlassen
+          // (und damit auf der Karte Geräte nicht schon ohne das Ereignis speichern)
+          <div className="ereignis-zeile" onMouseDown={(e) => e.preventDefault()}>
+            <label className="auffuellen">
+              <input
+                type="checkbox"
+                checked={aktion === 'ereignis'}
+                onChange={(e) => setzeAktion(feld.id, e.target.checked ? 'ereignis' : null)}
+              />
+              {ereignis.label}
+            </label>
+            <label className={aktuellesEreignis(ereignis) ? 'auffuellen' : 'auffuellen gesperrt'}>
+              <input
+                type="checkbox"
+                disabled={!aktuellesEreignis(ereignis)}
+                checked={aktion === 'rueckgaengig'}
+                onChange={(e) => {
+                  if (sofort) sofortRueckgaengig(ereignis)
+                  else setzeAktion(feld.id, e.target.checked ? 'rueckgaengig' : null)
+                }}
+              />
+              rückgängig
+            </label>
+          </div>
         )
         return (
           <>
@@ -440,9 +510,8 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
                   unverändert
                 </button>
               )}
-              {!mitUnveraendert && auffuellen}
             </div>
-            {mitUnveraendert && auffuellen}
+            {kaestchen}
           </>
         )
       }
@@ -461,9 +530,12 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
           </div>
           <div className="feld-eingabe">{eingabe(feld)}</div>
         </div>
-        {feld.id === 'lauf_vorrat' && entwurf.auffuellen && (
+        {EREIGNIS_ZU[feld.id] && entwurf.aktion[feld.id] === 'ereignis' && (
+          <span className="hinweis-klein">{EREIGNIS_ZU[feld.id].hinweis}</span>
+        )}
+        {EREIGNIS_ZU[feld.id] && entwurf.aktion[feld.id] === 'rueckgaengig' && (
           <span className="hinweis-klein">
-            Eingetragen wird der Vorrat <em>vor</em> dem Auffüllen; danach {VORRAT_VOLL_KG} kg.
+            Das letzte {EREIGNIS_ZU[feld.id].label} wird beim Speichern entfernt.
           </span>
         )}
         {fehler?.feld === feld.id && <span className="fehler-klein">{fehler.text}</span>}

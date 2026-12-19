@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Daten from './components/Daten'
 import Erfassen from './components/Erfassen'
 import Verlauf from './components/Verlauf'
-import { ERFASSUNGS_TABS, KORREKTUR_SEKUNDEN, type TabId } from './felder'
+import { EREIGNIS_ZU, ERFASSUNGS_TABS, KORREKTUR_SEKUNDEN, type TabId } from './felder'
 import { parseZahl, zeitMs, zeitstempel } from './format'
 import { loadListen, loadMesswerte, saveListen, saveMesswerte } from './storage'
 import { LEERER_ENTWURF, type Entwurf, type Listen, type Messwert } from './types'
@@ -69,10 +69,11 @@ export default function App() {
         const d = t - zeitMs(m.zeit)
         if (m.feld === n.feld && d >= 0 && d <= KORREKTUR_SEKUNDEN * 1000) {
           ersetzt.add(m.id)
-          // mit einem ersetzten Vorrat auch dessen Nachfüllmenge
-          if (m.feld === 'lauf_vorrat') {
+          // mit einem ersetzten Stand auch dessen Ereignis (Nachfüllmenge, Zurücksetzen)
+          const ereignis = EREIGNIS_ZU[m.feld]
+          if (ereignis) {
             aktuell
-              .filter((x) => x.feld === 'lauf_nachgefuellt' && x.zeit === m.zeit)
+              .filter((x) => x.feld === ereignis.ereignisFeld && x.zeit === m.zeit)
               .forEach((x) => ersetzt.add(x.id))
           }
         }
@@ -147,6 +148,7 @@ export default function App() {
             entwurf={entwurf}
             onEntwurfChange={setEntwurf}
             onSave={addMesswerte}
+            onDelete={deleteMesswerte}
             onListenKorrektur={korrigiereListeneintrag}
           />
         )}

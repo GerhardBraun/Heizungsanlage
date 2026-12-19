@@ -288,8 +288,15 @@ button.unveraendert.active {
   color: var(--akzent-text);
 }
 
-.form label.auffuellen.eigene-zeile {
+.ereignis-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
   margin-top: 0.3rem;
+}
+
+.form label.auffuellen.gesperrt {
+  color: #666;
 }
 
 .hinweis-klein {

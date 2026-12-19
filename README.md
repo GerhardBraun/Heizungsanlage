@@ -15,7 +15,9 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 
 **Registerkarte Lauf:** Betriebsstunden, Brennerstarts, Gesamtverbrauch (t), Tageszähler (t), Vorrat (kg)
 – je Feld ein Knopf „unverändert“, der den letzten Wert zum neuen Zeitpunkt übernimmt
-– mit „Auffüllen“: eingetragen wird der Vorrat vor dem Auffüllen, zusätzlich gespeichert die Nachfüllmenge bis 95 kg;
+– Vorrat mit „Auffüllen“: eingetragen wird der Vorrat vor dem Auffüllen, zusätzlich gespeichert die Nachfüllmenge bis 95 kg
+– Tageszähler mit „Zurücksetzen“: eingetragen wird der Stand vor dem Zurücksetzen, danach gilt 0,00 t
+– je ein Kästchen „rückgängig“ entfernt beim Speichern das letzte Auffüllen bzw. Zurücksetzen (auf *Geräte* sofort nach Rückfrage)
 außerdem *Gottesdienst:* Besucherzahl, Empfinden (zu kalt / kühl / ausreichend / angenehm / zu warm)
 
 **Freitext** steht am Ende jeder Erfassungs-Registerkarte. Bei Freitext, Besucherzahl und Empfinden wird der letzte Wert nicht angezeigt.
@@ -36,9 +38,12 @@ Listen beim Antippen, Eingabefelder beim Verlassen (oder mit Enter). Ein neuer W
 steht grau-kursiv im Feld bzw. ist als Knopf farbig markiert.
 Die Karten *Heizkreise* und *Lauf* (mit Gottesdienst) sammeln die Eingaben und speichern sie erst mit „Speichern“.
 
-**Betriebsstunden** (eine Nachkommastelle) als Kurzeingabe: Ziffern ohne Komma zählen in Zehnteln und
-ersetzen die letzten Stellen des letzten Stands, mit Übertrag (letzter 1234,8: `5` → 1235,5,
-`47` → 1244,7); mit Komma gilt der Wert, wie er eingegeben ist.
+**Zählerstände als Kurzeingabe:** Ziffern ohne Komma ersetzen die letzten Stellen des letzten Stands,
+mit Übertrag; mit Komma gilt der Wert, wie er eingegeben ist.
+– Betriebsstunden (eine Nachkommastelle): letzter 1234,8: `5` → 1235,5, `47` → 1244,7
+– Brennerstarts (ganze Zahlen): letzter 412: `5` → 415, `07` → 507
+– Gesamtverbrauch und Tageszähler (zwei Nachkommastellen): letzter 2,62: `5` → 2,65, `42` → 3,42;
+nach dem Zurücksetzen zählt der Tageszähler ab 0,00
 
 **Verlauf:** Grafik der Temperaturen je Bereich (AL-KO, P5, Puffer, Heizkreise – dort je Haus eine Farbe: Vorlauf durchgezogen, Soll gestrichelt, Rücklauf gepunktet) über 24 Std. / 7 / 30 Tage / alles,
 mit Werten beim Antippen; darunter alle Einträge.
