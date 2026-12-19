@@ -35,7 +35,7 @@ Zeitstempel. Weicht die Eingabe nur in Groß-/Kleinschreibung ab, gilt der beste
 – Werte außerhalb des Bereichs werden nur nach Rückfrage gespeichert
 – die Bereiche sind so gewählt, dass keine Eingabe doppeldeutig ist; einzige Ausnahme ist die
   Außentemperatur (`12` → 1,2 °C) – dort zeigt die Vorschau die Lesart
-– die Abgastemperatur wird so übernommen, wie sie eingegeben wird
+– Abgastemperatur 20 bis 199,9 °C: `125` → 125,0 °C, `1250` → 125,0 °C
 
 Während der Eingabe steht links im Feld, wie die Eingabe gelesen wird (z. B. „= 14,2“).
 

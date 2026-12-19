@@ -164,8 +164,8 @@ export const FELDER: Feld[] = [
   { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
   temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
   { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
-  // Abgastemperatur: ohne ÷10-Regel und ohne 100-°C-Grenze (liegt oft darüber)
-  { id: 'p5_abgas', gruppe: 'p5', label: 'Abgastemperatur', typ: 'zahl', einheit: '°C', dezimalen: 1, gelegentlich: true },
+  // Abgastemperatur: 20–199,9 °C ist eindeutig (125 → 125,0; 1250 → 125,0; 60 → 60,0)
+  temp('p5_abgas', 'p5', 'Abgastemperatur', [20, 199.9], { gelegentlich: true }),
   { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, gelegentlich: true },
   temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', WASSER, { gelegentlich: true }),
 

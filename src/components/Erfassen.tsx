@@ -154,7 +154,7 @@ export default function Erfassen({
       ausserhalb(feld, n) &&
       !confirm(
         `${feld.label}: ${formatMitEinheit(n, feld)} – außerhalb des üblichen Bereichs ` +
-          `(${feld.bereich![0]} bis ${feld.bereich![1]} ${feld.einheit}). Wirklich so speichern?`,
+          `(${formatZahl(feld.bereich![0])} bis ${formatZahl(feld.bereich![1])} ${feld.einheit}). Wirklich so speichern?`,
       )
     ) {
       return null
