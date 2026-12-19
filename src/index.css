@@ -227,6 +227,7 @@ button.primary {
 }
 
 .zahl-eingabe {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -245,7 +246,14 @@ button.primary {
   font-size: 0.9rem;
 }
 
+/* Vorschau links im Eingabefeld (die Eingabe steht rechtsbündig) */
 .vorschau {
+  position: absolute;
+  left: 0.55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  pointer-events: none;
   color: var(--akzent-hell);
   font-size: 0.8rem;
   white-space: nowrap;
@@ -397,6 +405,15 @@ button.unveraendert.active {
   gap: 0.6rem;
 }
 
+/* 2 × 2 spaltenweise: DOM- und Tab-Reihenfolge A, E, H, J; Anzeige A H / E J */
+.feld-eingabe.mehrfach.raster {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  gap: 0.4rem 0.6rem;
+}
+
 .teilfeld {
   flex: 1;
   min-width: 0;
@@ -427,7 +444,8 @@ button.unveraendert.active {
 }
 
 .teilfeld .vorschau {
-  display: none;
+  left: 0.35rem;
+  font-size: 0.72rem;
 }
 
 .meldung {

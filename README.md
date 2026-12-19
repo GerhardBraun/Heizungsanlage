@@ -28,9 +28,18 @@ Ist ein neuer Eintrag offensichtlich die Korrektur eines Schreibfehlers eines be
 fragt die App nach und korrigiert dann nur die Liste und die damit erfassten Werte – ohne neuen
 Zeitstempel. Weicht die Eingabe nur in Groß-/Kleinschreibung ab, gilt der bestehende Eintrag.
 
-Temperaturen haben immer eine Nachkommastelle: ohne Komma eingegeben wird durch 10 geteilt
-(`141` → 14,1 °C, `150` → 15,0 °C). Werte über 100 °C werden nur nach Rückfrage gespeichert.
-Ausgenommen ist die Abgastemperatur: sie wird so übernommen, wie sie eingegeben wird.
+**Temperaturen** haben je Feld einen üblichen Bereich (`bereich` in src/felder.ts):
+– digital gemessene haben eine Nachkommastelle; ohne Komma wird zuerst durch 10 geteilt (`142` → 14,2 °C),
+  liegt das außerhalb des Bereichs, gilt die Zahl selbst (Puffer `60` → 60,0 °C)
+– analog abgelesene (AL-KO-Vorlauf, Rücklauf der Heizkreise) sind ganze Grad; `600` → 60 °C
+– Werte außerhalb des Bereichs werden nur nach Rückfrage gespeichert
+– die Bereiche sind so gewählt, dass keine Eingabe doppeldeutig ist; einzige Ausnahme ist die
+  Außentemperatur (`12` → 1,2 °C) – dort zeigt die Vorschau die Lesart
+– die Abgastemperatur wird so übernommen, wie sie eingegeben wird
+
+Während der Eingabe steht links im Feld, wie die Eingabe gelesen wird (z. B. „= 14,2“).
+
+**Fühler A/E/H/J** stehen als A H / E J, die Tab-Taste springt aber A → E → H → J (wie im Kesseldisplay).
 
 **Speichern:** Auf der Karte *Geräte* (Messreihen) wird jeder Wert sofort gespeichert – Knöpfe und
 Listen beim Antippen, Eingabefelder beim Verlassen (oder mit Enter). Ein neuer Wert innerhalb von

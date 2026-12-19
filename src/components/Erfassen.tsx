@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type Dispatch, type KeyboardEvent, type SetStateAction } from 'react'
 import {
   AUCH_ANZEIGEN,
+  ausserhalb,
   EREIGNIS_ZU,
   EREIGNISSE,
   ERFASSUNGS_TABS,
@@ -8,9 +9,7 @@ import {
   FELDER,
   GRUPPEN,
   KORREKTUR_SEKUNDEN,
-  TEMPERATUR_PLAUSIBEL_MAX,
   ZEILEN,
-  istTemperatur,
   type Ereignis,
   type Feld,
   type TabId,
@@ -152,9 +151,11 @@ export default function Erfassen({
       return null
     }
     if (
-      istTemperatur(feld) &&
-      n > TEMPERATUR_PLAUSIBEL_MAX &&
-      !confirm(`${feld.label}: ${formatMitEinheit(n, feld)} – über ${TEMPERATUR_PLAUSIBEL_MAX} °C. Wirklich so speichern?`)
+      ausserhalb(feld, n) &&
+      !confirm(
+        `${feld.label}: ${formatMitEinheit(n, feld)} – außerhalb des üblichen Bereichs ` +
+          `(${feld.bereich![0]} bis ${feld.bereich![1]} ${feld.einheit}). Wirklich so speichern?`,
+      )
     ) {
       return null
     }
@@ -444,11 +445,8 @@ export default function Erfassen({
           />
         )
       case 'zahl': {
-        // Vorschau, wie eine Kurzeingabe ausgelegt wird (Temperatur ohne Komma, Zählerstand)
-        const n =
-          (istTemperatur(feld) || feld.fortlaufend) && wert.trim() && !/[.,]/.test(wert)
-            ? parseFeldZahl(feld, wert, stand(feld.id))
-            : null
+        // Vorschau, wie die Eingabe ausgelegt wird (Temperatur, Zählerstand, feste Nachkommastellen)
+        const n = wert.trim() ? parseFeldZahl(feld, wert, stand(feld.id)) : null
         const zeigeVorschau = n !== null && formatZahl(n, feld.dezimalen) !== wert.trim()
         // „unverändert“ nur auf Karten mit Speichern-Knopf; dort rückt „Auffüllen“ in eine eigene Zeile
         const mitUnveraendert = feld.unveraendert && !sofort
@@ -485,7 +483,7 @@ export default function Erfassen({
           <>
             <div className="zahl-eingabe">
               {zeigeVorschau && (
-                <span className={istTemperatur(feld) && n > TEMPERATUR_PLAUSIBEL_MAX ? 'vorschau warnung' : 'vorschau'}>
+                <span className={ausserhalb(feld, n) ? 'vorschau warnung' : 'vorschau'}>
                   = {formatZahl(n, feld.dezimalen)}
                 </span>
               )}
@@ -545,7 +543,7 @@ export default function Erfassen({
   }
 
   /** mehrere Felder in einer Zeile (siehe ZEILEN) */
-  function zeilenBlock(label: string, titel: string | undefined, plaetze: (Feld | null)[]) {
+  function zeilenBlock(label: string, titel: string | undefined, plaetze: (Feld | null)[], raster = false) {
     const felder = plaetze.filter((x): x is Feld => !!x)
     const f = felder.find((x) => fehler?.feld === x.id)
     return (
@@ -556,7 +554,7 @@ export default function Erfassen({
             <span className="feld-label">{label}</span>
             {alter(felder)}
           </div>
-          <div className="feld-eingabe mehrfach">
+          <div className={raster ? 'feld-eingabe mehrfach raster' : 'feld-eingabe mehrfach'}>
             {plaetze.map((x, i) =>
               x ? (
                 <div key={x.id} className="teilfeld">
@@ -582,7 +580,9 @@ export default function Erfassen({
       if (!zeile) {
         ergebnis.push(feldBlock(feld))
       } else if (zeile.felder[0] === feld.id) {
-        ergebnis.push(zeilenBlock(zeile.label, zeile.titel, zeile.felder.map((id) => (id ? FELD_NACH_ID[id] : null))))
+        ergebnis.push(
+          zeilenBlock(zeile.label, zeile.titel, zeile.felder.map((id) => (id ? FELD_NACH_ID[id] : null)), zeile.raster),
+        )
       }
       for (const a of AUCH_ANZEIGEN.filter((x) => x.nach === feld.id)) ergebnis.push(feldBlock(FELD_NACH_ID[a.feld]))
     }

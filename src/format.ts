@@ -1,4 +1,4 @@
-import { FELD_NACH_ID, istTemperatur, type ZahlFeld } from './felder'
+import { ausserhalb, FELD_NACH_ID, istTemperatur, type ZahlFeld } from './felder'
 import type { Messwert } from './types'
 
 const zwei = (n: number) => String(n).padStart(2, '0')
@@ -38,7 +38,13 @@ export function parseFeldZahl(feld: ZahlFeld, text: string, letzter?: number): n
   const n = parseZahl(text)
   if (n === null) return null
   const ohneKomma = !/[.,]/.test(text)
-  if (istTemperatur(feld) && ohneKomma) return n / 10
+  if (istTemperatur(feld)) {
+    const analog = feld.dezimalen === 0
+    if (!ohneKomma) return analog ? Math.round(n) : n
+    // Lesarten in Vorzugsreihenfolge; die erste im üblichen Bereich gilt, sonst die bevorzugte
+    const lesarten = analog ? [n, ...(n % 10 === 0 ? [n / 10] : [])] : [n / 10, n]
+    return lesarten.find((x) => !ausserhalb(feld, x)) ?? lesarten[0]
+  }
   if (feld.fortlaufend && ohneKomma) {
     // Ziffern ohne Komma zählen in der letzten Stelle (bei 1 Nachkommastelle: Zehntel)
     const faktor = 10 ** (feld.dezimalen ?? 0)

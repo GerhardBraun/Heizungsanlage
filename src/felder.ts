@@ -113,8 +113,13 @@ export interface ZahlFeld extends FeldBasis {
   einheit: string
   /** feste Nachkommastellen; ohne Angabe: wie eingegeben (max. 3) */
   dezimalen?: number
-  /** Eingabe ohne Komma wird durch 10 geteilt (141 → 14,1); Plausibilitätsgrenze 100 */
-  zehntel?: boolean
+  /**
+   * Temperatur mit üblichem Wertebereich [von, bis]. Eingabe ohne Komma: digital gemessene
+   * (dezimalen 1) zuerst als Zehntel gelesen (142 → 14,2), analog abgelesene (dezimalen 0) als
+   * ganze Grad; liegt das nicht im Bereich, die andere Lesart (60 → 60,0; 600 → 60), wenn diese
+   * passt. Werte außerhalb des Bereichs werden nur nach Rückfrage gespeichert.
+   */
+  bereich?: [number, number]
   /**
    * fortlaufender Zählerstand: kürzere Eingabe ersetzt nur die letzten Stellen des
    * letzten Werts, mit Übertrag. Ohne Komma zählen die Ziffern in der letzten Stelle
@@ -129,49 +134,56 @@ export interface TextFeld extends FeldBasis {
 
 export type Feld = AuswahlFeld | ListenFeld | ZahlFeld | TextFeld
 
-const temp = (id: string, gruppe: GruppeId, label: string, gelegentlich?: boolean, kurz?: string): ZahlFeld => ({
-  id,
-  gruppe,
-  label,
-  kurz,
-  typ: 'zahl',
-  einheit: '°C',
-  dezimalen: 1,
-  zehntel: true,
-  gelegentlich,
-})
+/** digital gemessene Temperatur: eine Nachkommastelle */
+const temp = (
+  id: string,
+  gruppe: GruppeId,
+  label: string,
+  bereich: [number, number],
+  weiteres: Partial<ZahlFeld> = {},
+): ZahlFeld => ({ id, gruppe, label, typ: 'zahl', einheit: '°C', dezimalen: 1, bereich, ...weiteres })
+
+/** an einem analogen Thermometer abgelesene Temperatur: ganze Grad */
+const analog = (id: string, gruppe: GruppeId, label: string, bereich: [number, number]): ZahlFeld =>
+  temp(id, gruppe, label, bereich, { dezimalen: 0 })
+
+// Bereiche digitaler Temperaturen so gewählt, dass „bis“ < 10 × „von“: dann ist eine Eingabe
+// ohne Komma nie doppeldeutig (60 kann nicht 6,0 sein). Nur die Außentemperatur bleibt doppeldeutig.
+const RAUM: [number, number] = [4, 39]
+const LUFT: [number, number] = [5, 49]
+const WASSER: [number, number] = [10, 99]
 
 export const FELDER: Feld[] = [
   { id: 'alko_betriebsart', gruppe: 'alko', label: 'Betriebsart', typ: 'auswahl', optionen: ['Komfort', 'Aus'] },
   { id: 'alko_stufe', gruppe: 'alko', label: 'Stufe', typ: 'auswahl', optionen: ['0', '1', '2'] },
-  temp('alko_sup_min', 'alko', 'SUP-Temperatur min', false, 'min'),
-  temp('alko_sup_max', 'alko', 'SUP-Temperatur max', false, 'max'),
-  temp('alko_raumfuehler', 'alko', 'Raumfühler'),
-  temp('alko_vorlauf', 'alko', 'Vorlauf'),
+  temp('alko_sup_min', 'alko', 'SUP-Temperatur min', LUFT, { kurz: 'min' }),
+  temp('alko_sup_max', 'alko', 'SUP-Temperatur max', LUFT, { kurz: 'max' }),
+  temp('alko_raumfuehler', 'alko', 'Raumfühler', RAUM),
+  analog('alko_vorlauf', 'alko', 'Vorlauf', [5, 99]),
 
   { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
-  temp('p5_temperatur', 'p5', 'Temperatur'),
+  temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
   { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
   // Abgastemperatur: ohne ÷10-Regel und ohne 100-°C-Grenze (liegt oft darüber)
   { id: 'p5_abgas', gruppe: 'p5', label: 'Abgastemperatur', typ: 'zahl', einheit: '°C', dezimalen: 1, gelegentlich: true },
   { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, gelegentlich: true },
-  temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', true),
+  temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', WASSER, { gelegentlich: true }),
 
   { id: 'puffer_ladezustand', gruppe: 'puffer', label: 'Ladezustand', typ: 'zahl', einheit: '%', dezimalen: 0 },
-  temp('puffer_a', 'puffer', 'Fühler A', false, 'A'),
-  temp('puffer_e', 'puffer', 'Fühler E', false, 'E'),
-  temp('puffer_h', 'puffer', 'Fühler H', false, 'H'),
-  temp('puffer_j', 'puffer', 'Fühler J', false, 'J'),
+  temp('puffer_a', 'puffer', 'Fühler A', WASSER, { kurz: 'A' }),
+  temp('puffer_e', 'puffer', 'Fühler E', WASSER, { kurz: 'E' }),
+  temp('puffer_h', 'puffer', 'Fühler H', WASSER, { kurz: 'H' }),
+  temp('puffer_j', 'puffer', 'Fühler J', WASSER, { kurz: 'J' }),
   { id: 'puffer_zustand', gruppe: 'puffer', label: 'Ladeaktivität', typ: 'liste' },
 
   // Reihenfolge wie auf dem Kesseldisplay: zuerst Ist (Vorlauf), dann Soll; *_ist = Vorlauf
-  temp('hk_pfarrhaus_ist', 'heizkreise', 'Pfarrhaus Vorlauf'),
-  temp('hk_pfarrhaus_soll', 'heizkreise', 'Pfarrhaus Soll', false, 'Soll'),
-  temp('hk_pfarrhaus_ruecklauf', 'heizkreise', 'Pfarrhaus Rücklauf'),
-  temp('hk_gemeindehaus_ist', 'heizkreise', 'Gemeindehaus Vorlauf'),
-  temp('hk_gemeindehaus_soll', 'heizkreise', 'Gemeindehaus Soll', false, 'Soll'),
-  temp('hk_gemeindehaus_ruecklauf', 'heizkreise', 'Gemeindehaus Rücklauf'),
-  temp('hk_aussen', 'heizkreise', 'Außentemperatur'),
+  temp('hk_pfarrhaus_ist', 'heizkreise', 'Pfarrhaus Vorlauf', WASSER),
+  temp('hk_pfarrhaus_soll', 'heizkreise', 'Pfarrhaus Soll', WASSER, { kurz: 'Soll' }),
+  analog('hk_pfarrhaus_ruecklauf', 'heizkreise', 'Pfarrhaus Rücklauf', [5, 99]),
+  temp('hk_gemeindehaus_ist', 'heizkreise', 'Gemeindehaus Vorlauf', WASSER),
+  temp('hk_gemeindehaus_soll', 'heizkreise', 'Gemeindehaus Soll', WASSER, { kurz: 'Soll' }),
+  analog('hk_gemeindehaus_ruecklauf', 'heizkreise', 'Gemeindehaus Rücklauf', [5, 99]),
+  temp('hk_aussen', 'heizkreise', 'Außentemperatur', [-30, 40]),
 
   { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 1, fortlaufend: true, unveraendert: true },
   { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0, fortlaufend: true, unveraendert: true },
@@ -199,10 +211,10 @@ export const FELDER: Feld[] = [
  * ihres ersten Felds in FELDER; die Reihenfolge in FELDER bestimmt weiter Verlauf und Export.
  * null = leerer Platz (damit Felder untereinander gleich breit bleiben); titel = Überschrift darüber.
  */
-export const ZEILEN: { label: string; titel?: string; felder: (string | null)[] }[] = [
+export const ZEILEN: { label: string; titel?: string; felder: (string | null)[]; raster?: boolean }[] = [
   { label: 'SUP-Temperatur', felder: ['alko_sup_min', 'alko_sup_max'] },
-  { label: 'Fühler', felder: ['puffer_a', 'puffer_h'] },
-  { label: '', felder: ['puffer_e', 'puffer_j'] },
+  // raster: 2 × 2, spaltenweise gefüllt – A H / E J, die Tab-Taste geht aber A → E → H → J (wie im Kesseldisplay)
+  { label: 'Fühler', felder: ['puffer_a', 'puffer_e', 'puffer_h', 'puffer_j'], raster: true },
   { label: 'Vorlauf', titel: 'Pfarrhaus', felder: ['hk_pfarrhaus_ist', 'hk_pfarrhaus_soll'] },
   { label: 'Rücklauf', felder: ['hk_pfarrhaus_ruecklauf', null] },
   { label: 'Vorlauf', titel: 'Gemeindehaus', felder: ['hk_gemeindehaus_ist', 'hk_gemeindehaus_soll'] },
@@ -249,9 +261,13 @@ export function feldTitel(f: Feld): string {
   return f.gruppe === 'notiz' ? f.label : `${gruppe(f.gruppe).kurz} · ${f.label}`
 }
 
-/** Temperaturfelder mit ÷10-Regel: Eingabe ohne Komma wird durch 10 geteilt (141 → 14,1) */
+/** Temperaturfelder mit üblichem Bereich (Lesart der Eingabe ohne Komma, siehe ZahlFeld.bereich) */
 export function istTemperatur(f: Feld): boolean {
-  return f.typ === 'zahl' && f.zehntel === true
+  return f.typ === 'zahl' && f.bereich !== undefined
 }
 
-export const TEMPERATUR_PLAUSIBEL_MAX = 100
+/** liegt ein Wert außerhalb des üblichen Bereichs eines Felds? */
+export function ausserhalb(f: Feld, n: number): boolean {
+  return f.typ === 'zahl' && f.bereich !== undefined && (n < f.bereich[0] || n > f.bereich[1])
+}
+

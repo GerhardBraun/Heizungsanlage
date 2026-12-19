@@ -340,7 +340,7 @@ export default function TempGrafik({ messwerte }: { messwerte: Messwert[] }) {
                   <line x1="0" y1="3" x2="12" y2="3" stroke={s.farbe} strokeWidth="2" strokeDasharray={s.strich === GEPUNKTET ? s.strich : s.strich ? '3 2' : undefined} />
                 </svg>
                 <span>{s.name}</span>
-                <span className="tooltip-wert">{formatZahl(p.v, 1)} °C</span>
+                <span className="tooltip-wert">{formatZahl(p.v, s.feld.typ === 'zahl' ? s.feld.dezimalen : 1)} °C</span>
               </div>
             ))}
           </div>
