@@ -14,10 +14,11 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 **Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf (Ist) und Soll, darunter Rücklauf; Außentemperatur (°C)
 
 **Registerkarte Lauf:** Betriebsstunden, Brennerstarts, Gesamtverbrauch (t), Tageszähler (t), Vorrat (kg)
+– je Feld ein Knopf „unverändert“, der den letzten Wert zum neuen Zeitpunkt übernimmt
 – mit „Auffüllen“: eingetragen wird der Vorrat vor dem Auffüllen, zusätzlich gespeichert die Nachfüllmenge bis 95 kg;
 außerdem *Gottesdienst:* Besucherzahl, Empfinden (zu kalt / kühl / ausreichend / angenehm / zu warm)
 
-**Freitext** steht am Ende jeder Erfassungs-Registerkarte.
+**Freitext** steht am Ende jeder Erfassungs-Registerkarte. Bei Freitext, Besucherzahl und Empfinden wird der letzte Wert nicht angezeigt.
 
 Listen („Liste“) werden im Gebrauch erweitert und unter *Daten* gepflegt.
 Ist ein neuer Eintrag offensichtlich die Korrektur eines Schreibfehlers eines bestehenden

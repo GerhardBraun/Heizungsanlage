@@ -47,6 +47,10 @@ interface FeldBasis {
   gelegentlich?: boolean
   /** wird nicht eingegeben, sondern beim Speichern berechnet */
   berechnet?: boolean
+  /** letzten Wert nicht anzeigen (kein Platzhalter, keine Markierung, keine Altersangabe) */
+  ohneLetztenWert?: boolean
+  /** Knopf „unverändert“: übernimmt den letzten Wert, um ihn zu einem neuen Zeitpunkt zu bestätigen */
+  unveraendert?: boolean
 }
 
 export interface AuswahlFeld extends FeldBasis {
@@ -124,23 +128,24 @@ export const FELDER: Feld[] = [
   temp('hk_gemeindehaus_ruecklauf', 'heizkreise', 'Gemeindehaus Rücklauf'),
   temp('hk_aussen', 'heizkreise', 'Außentemperatur'),
 
-  { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 1, fortlaufend: true },
-  { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0 },
-  { id: 'lauf_gesamtverbrauch', gruppe: 'lauf', label: 'Gesamtverbrauch', typ: 'zahl', einheit: 't' },
-  { id: 'lauf_tageszaehler', gruppe: 'lauf', label: 'Tageszähler', typ: 'zahl', einheit: 't' },
-  { id: 'lauf_vorrat', gruppe: 'lauf', label: 'Vorrat', typ: 'zahl', einheit: 'kg' },
+  { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 1, fortlaufend: true, unveraendert: true },
+  { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0, unveraendert: true },
+  { id: 'lauf_gesamtverbrauch', gruppe: 'lauf', label: 'Gesamtverbrauch', typ: 'zahl', einheit: 't', unveraendert: true },
+  { id: 'lauf_tageszaehler', gruppe: 'lauf', label: 'Tageszähler', typ: 'zahl', einheit: 't', unveraendert: true },
+  { id: 'lauf_vorrat', gruppe: 'lauf', label: 'Vorrat', typ: 'zahl', einheit: 'kg', unveraendert: true },
   { id: 'lauf_nachgefuellt', gruppe: 'lauf', label: 'Nachgefüllt', typ: 'zahl', einheit: 'kg', berechnet: true },
 
-  { id: 'gd_besucher', gruppe: 'gottesdienst', label: 'Besucherzahl', typ: 'zahl', einheit: '', dezimalen: 0 },
+  { id: 'gd_besucher', gruppe: 'gottesdienst', label: 'Besucherzahl', typ: 'zahl', einheit: '', dezimalen: 0, ohneLetztenWert: true },
   {
     id: 'gd_empfinden',
     gruppe: 'gottesdienst',
     label: 'Empfinden',
     typ: 'auswahl',
     optionen: ['zu kalt', 'kühl', 'ausreichend', 'angenehm', 'zu warm'],
+    ohneLetztenWert: true,
   },
 
-  { id: 'notiz', gruppe: 'notiz', label: 'Freitext', typ: 'text' },
+  { id: 'notiz', gruppe: 'notiz', label: 'Freitext', typ: 'text', ohneLetztenWert: true },
 ]
 
 /**

@@ -265,13 +265,24 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
   /** letzter Wert als Platzhalter im Feld */
   function platzhalter(feld: Feld): string {
     const m = letzte[feld.id]
-    if (!m) return ''
+    if (!m || feld.ohneLetztenWert) return ''
     if (feld.id === 'lauf_vorrat') {
       const nach = letzte['lauf_nachgefuellt']
       if (nach && nach.zeit === m.zeit) return String(VORRAT_VOLL_KG)
     }
     if (feld.typ === 'zahl' && typeof m.wert === 'number') return formatZahl(m.wert, feld.dezimalen)
     return String(m.wert)
+  }
+
+  /** letzter Wert als Eingabetext (Dezimalkomma, ohne Tausenderpunkt) – für „unverändert“ */
+  function letzterAlsEingabe(feld: Feld): string {
+    const m = letzte[feld.id]
+    if (!m) return ''
+    if (feld.id === 'lauf_vorrat') {
+      const nach = letzte['lauf_nachgefuellt']
+      if (nach && nach.zeit === m.zeit) return String(VORRAT_VOLL_KG)
+    }
+    return typeof m.wert === 'number' ? String(m.wert).replace('.', ',') : String(m.wert)
   }
 
   /** Alter des letzten Werts (bei Zeilen mit mehreren Feldern: des neuesten) */
@@ -300,7 +311,7 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
       .join(' ')
     switch (feld.typ) {
       case 'auswahl': {
-        const zuletzt = letzte[feld.id]?.wert
+        const zuletzt = feld.ohneLetztenWert ? undefined : letzte[feld.id]?.wert
         return (
           <div className={`segmented ${klassen}`}>
             {feld.optionen.map((o) => {
@@ -378,40 +389,61 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
             ? parseFeldZahl(feld, wert, typeof letzter === 'number' ? letzter : undefined)
             : null
         const zeigeVorschau = n !== null && formatZahl(n, feld.dezimalen) !== wert.trim()
-        return (
-          <div className="zahl-eingabe">
-            {zeigeVorschau && (
-              <span className={istTemperatur(feld) && n > TEMPERATUR_PLAUSIBEL_MAX ? 'vorschau warnung' : 'vorschau'}>
-                = {formatZahl(n, feld.dezimalen)}
-              </span>
-            )}
+        // „unverändert“ nur auf Karten mit Speichern-Knopf; dort rückt „Auffüllen“ in eine eigene Zeile
+        const mitUnveraendert = feld.unveraendert && !sofort
+        const letzterText = letzterAlsEingabe(feld)
+        const auffuellen = feld.id === 'lauf_vorrat' && (
+          // mousedown abfangen: das Antippen des Kästchens soll das Vorrat-Feld nicht
+          // verlassen (und damit auf der Karte Geräte nicht schon ohne Auffüllen speichern)
+          <label
+            className={mitUnveraendert ? 'auffuellen eigene-zeile' : 'auffuellen'}
+            onMouseDown={(e) => e.preventDefault()}
+          >
             <input
-              type="text"
-              inputMode="decimal"
-              className={klassen}
-              placeholder={platzhalter(feld)}
-              value={wert}
-              onChange={(e) => setze(feld.id, e.target.value)}
-              onBlur={() => feldVerlassen(feld)}
-              onKeyDown={sofort ? enterVerlaesst : undefined}
+              type="checkbox"
+              checked={entwurf.auffuellen}
+              onChange={(e) => {
+                const an = e.target.checked
+                onEntwurfChange((x) => ({ ...x, auffuellen: an }))
+              }}
             />
-            {feld.einheit && <span className="einheit">{feld.einheit}</span>}
-            {feld.id === 'lauf_vorrat' && (
-              // mousedown abfangen: das Antippen des Kästchens soll das Vorrat-Feld nicht
-              // verlassen (und damit auf der Karte Geräte nicht schon ohne Auffüllen speichern)
-              <label className="auffuellen" onMouseDown={(e) => e.preventDefault()}>
-                <input
-                  type="checkbox"
-                  checked={entwurf.auffuellen}
-                  onChange={(e) => {
-                    const an = e.target.checked
-                    onEntwurfChange((x) => ({ ...x, auffuellen: an }))
-                  }}
-                />
-                Auffüllen
-              </label>
-            )}
-          </div>
+            Auffüllen
+          </label>
+        )
+        return (
+          <>
+            <div className="zahl-eingabe">
+              {zeigeVorschau && (
+                <span className={istTemperatur(feld) && n > TEMPERATUR_PLAUSIBEL_MAX ? 'vorschau warnung' : 'vorschau'}>
+                  = {formatZahl(n, feld.dezimalen)}
+                </span>
+              )}
+              <input
+                type="text"
+                inputMode="decimal"
+                className={klassen}
+                placeholder={platzhalter(feld)}
+                value={wert}
+                onChange={(e) => setze(feld.id, e.target.value)}
+                onBlur={() => feldVerlassen(feld)}
+                onKeyDown={sofort ? enterVerlaesst : undefined}
+              />
+              {feld.einheit && <span className="einheit">{feld.einheit}</span>}
+              {mitUnveraendert && (
+                <button
+                  type="button"
+                  className={wert !== '' && wert === letzterText ? 'unveraendert active' : 'unveraendert'}
+                  disabled={!letzterText}
+                  title="letzten Wert zum neuen Zeitpunkt bestätigen"
+                  onClick={() => setze(feld.id, wert === letzterText ? '' : letzterText)}
+                >
+                  unverändert
+                </button>
+              )}
+              {!mitUnveraendert && auffuellen}
+            </div>
+            {mitUnveraendert && auffuellen}
+          </>
         )
       }
     }
@@ -425,7 +457,7 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
         <div className={breit ? 'feld-zeile breit' : 'feld-zeile'}>
           <div className="feld-kopf">
             <span className="feld-label">{feld.label}</span>
-            {feld.typ !== 'text' && alter([feld])}
+            {!feld.ohneLetztenWert && alter([feld])}
           </div>
           <div className="feld-eingabe">{eingabe(feld)}</div>
         </div>

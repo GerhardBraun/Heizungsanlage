@@ -275,6 +275,23 @@ textarea {
   resize: vertical;
 }
 
+button.unveraendert {
+  flex-shrink: 0;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.78rem;
+  color: #bbb;
+}
+
+button.unveraendert.active {
+  background: var(--akzent-bg);
+  border-color: var(--akzent);
+  color: var(--akzent-text);
+}
+
+.form label.auffuellen.eigene-zeile {
+  margin-top: 0.3rem;
+}
+
 .hinweis-klein {
   font-size: 0.72rem;
   color: #999;
