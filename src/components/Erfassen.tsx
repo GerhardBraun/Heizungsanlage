@@ -365,7 +365,6 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
           <textarea
             rows={2}
             className={klassen}
-            placeholder={platzhalter(feld)}
             value={wert}
             onChange={(e) => setze(feld.id, e.target.value)}
             onBlur={() => feldVerlassen(feld)}
@@ -426,7 +425,7 @@ export default function Erfassen({ tab, messwerte, listen, entwurf, onEntwurfCha
         <div className={breit ? 'feld-zeile breit' : 'feld-zeile'}>
           <div className="feld-kopf">
             <span className="feld-label">{feld.label}</span>
-            {alter([feld])}
+            {feld.typ !== 'text' && alter([feld])}
           </div>
           <div className="feld-eingabe">{eingabe(feld)}</div>
         </div>
