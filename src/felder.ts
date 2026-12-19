@@ -217,12 +217,28 @@ export const AUCH_ANZEIGEN: { feld: string; gruppe: GruppeId; nach: string }[] =
   { feld: 'lauf_vorrat', gruppe: 'p5', nach: 'p5_sollansteuerung' },
 ]
 
-/** Zeitraum, in dem ein neuer Wert frühere Einträge desselben Felds ersetzt (Fehlerkorrektur) */
+/**
+ * Zeitraum, in dem ein neuer Wert frühere Einträge desselben Felds ersetzt (Fehlerkorrektur).
+ * Auf Karten mit Sofort-Speichern fasst er außerdem nacheinander eingetragene Werte zu einem
+ * Paket unter dem jüngsten Zeitstempel zusammen.
+ */
 export const KORREKTUR_SEKUNDEN = 20
 
 export const FELD_NACH_ID: Record<string, Feld> = Object.fromEntries(FELDER.map((f) => [f.id, f]))
 
 export const LISTEN_FELDER = FELDER.filter((f): f is ListenFeld => f.typ === 'liste')
+
+/** alle Felder, die auf einer Karte erfasst werden – mit mitangezeigten Feldern, Ereignissen und Freitext */
+export function felderDerKarte(tab: TabId): Set<string> {
+  const ids = new Set<string>()
+  for (const f of FELDER) {
+    const t = GRUPPEN.find((g) => g.id === f.gruppe)?.tab
+    if (t === tab || t === null) ids.add(f.id)
+  }
+  for (const a of AUCH_ANZEIGEN) if (GRUPPEN.find((g) => g.id === a.gruppe)?.tab === tab) ids.add(a.feld)
+  for (const e of EREIGNISSE) if (ids.has(e.feld)) ids.add(e.ereignisFeld)
+  return ids
+}
 
 export function gruppe(id: GruppeId): Gruppe {
   return GRUPPEN.find((g) => g.id === id)!

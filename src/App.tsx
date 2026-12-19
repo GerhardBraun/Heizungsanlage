@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import Daten from './components/Daten'
 import Erfassen from './components/Erfassen'
 import Verlauf from './components/Verlauf'
-import { EREIGNIS_ZU, ERFASSUNGS_TABS, KORREKTUR_SEKUNDEN, type TabId } from './felder'
+import { EREIGNIS_ZU, EREIGNISSE, ERFASSUNGS_TABS, felderDerKarte, KORREKTUR_SEKUNDEN, type TabId } from './felder'
 import { parseZahl, zeitMs, zeitstempel } from './format'
 import { loadListen, loadMesswerte, saveListen, saveMesswerte } from './storage'
-import { LEERER_ENTWURF, type Entwurf, type Listen, type Messwert } from './types'
+import { LEERER_ENTWURF, type Entwurf, type Listen, type Messwert, type SpeicherErgebnis } from './types'
 
 type Tab = TabId | 'verlauf' | 'daten'
 
@@ -60,9 +60,41 @@ export default function App() {
   // Speichervorgänge sich nicht gegenseitig überschreiben.
   // 20-Sekunden-Regel: ein neuer Wert ersetzt Einträge desselben Felds aus den
   // KORREKTUR_SEKUNDEN davor – er gilt als Korrektur einer Fehleingabe.
-  async function addMesswerte(neue: Messwert[], neueListeneintraege: Listen): Promise<number> {
-    const aktuell = await loadMesswerte()
+  /**
+   * Neue Werte speichern. 20-Sekunden-Regel: ein neuer Wert ersetzt Einträge desselben Felds aus den
+   * 20 Sekunden davor. Mit `karte` (Karte mit Sofort-Speichern) wird außerdem das Paket der Karte mit
+   * dem jüngsten Zeitstempel, wenn höchstens 20 Sekunden alt, auf den neuen Zeitstempel gezogen:
+   * so entsteht eine Zeile mit allen Werten statt vieler Zeilen mit je einem Wert.
+   */
+  async function addMesswerte(neue: Messwert[], neueListeneintraege: Listen, karte?: TabId): Promise<SpeicherErgebnis> {
+    let aktuell = await loadMesswerte()
     const ersetzt = new Set<string>()
+    let paket = 0
+    if (karte && neue.length) {
+      const zeit = neue[0].zeit
+      const t = zeitMs(zeit)
+      const ids = felderDerKarte(karte)
+      const juengste = aktuell.filter((m) => ids.has(m.feld)).reduce<string | null>((z, m) => (!z || m.zeit > z ? m.zeit : z), null)
+      const d = juengste ? t - zeitMs(juengste) : -1
+      const imPaket = juengste ? aktuell.filter((m) => m.zeit === juengste) : []
+      // nur zusammenfassen, wenn das Paket ganz von dieser Karte stammt (nicht etwa ein Lauf-Paket mit Vorrat)
+      if (d >= 0 && d <= KORREKTUR_SEKUNDEN * 1000 && imPaket.every((m) => ids.has(m.feld))) {
+        const neueFelder = new Set(neue.map((m) => m.feld))
+        const ereignisseNeu = new Set([...neueFelder].map((f) => EREIGNIS_ZU[f]?.ereignisFeld).filter(Boolean))
+        const paketIds = new Set(imPaket.map((m) => m.id))
+        aktuell = aktuell.flatMap((m) => {
+          if (!paketIds.has(m.id)) return [m]
+          // Wert für dasselbe Feld schon im Paket → der neue gilt als Korrektur
+          if (neueFelder.has(m.feld) || ereignisseNeu.has(m.feld)) {
+            if (!EREIGNISSE.some((e) => e.ereignisFeld === m.feld)) ersetzt.add(m.id)
+            return []
+          }
+          return [{ ...m, zeit, exportiert: undefined }]
+        })
+        const istWert = (m: Messwert) => !EREIGNISSE.some((e) => e.ereignisFeld === m.feld)
+        paket = aktuell.filter((m) => m.zeit === zeit && istWert(m)).length + neue.filter(istWert).length
+      }
+    }
     for (const n of neue) {
       const t = zeitMs(n.zeit)
       for (const m of aktuell) {
@@ -85,7 +117,7 @@ export default function App() {
     if (Object.keys(neueListeneintraege).length) {
       await updateListen(listenZusammenfuehren(await loadListen(), neueListeneintraege))
     }
-    return ersetzt.size
+    return { ersetzt: ersetzt.size, paket }
   }
 
   /**

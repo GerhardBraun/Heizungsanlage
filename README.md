@@ -36,6 +36,11 @@ Ausgenommen ist die Abgastemperatur: sie wird so übernommen, wie sie eingegeben
 Listen beim Antippen, Eingabefelder beim Verlassen (oder mit Enter). Ein neuer Wert innerhalb von
 20 Sekunden ersetzt frühere Einträge desselben Felds (Korrektur einer Fehleingabe). Der letzte Wert
 steht grau-kursiv im Feld bzw. ist als Knopf farbig markiert.
+Werte, die auf *Geräte* in kurzen Abständen nacheinander eingetragen werden (jeweils höchstens
+20 Sekunden nach dem vorigen), werden zu einem Paket unter dem jüngsten Zeitstempel zusammengefasst –
+im Verlauf und im Export eine Zeile mit allen Werten. Kommt dabei ein Feld erneut, das schon im Paket
+steht, gilt der neue Wert als Korrektur. Ein Wert nach mehr als 20 Sekunden beginnt ein neues Paket
+(Messreihe).
 Die Karten *Heizkreise* und *Lauf* (mit Gottesdienst) sammeln die Eingaben und speichern sie erst mit „Speichern“.
 
 **Zählerstände als Kurzeingabe:** Ziffern ohne Komma ersetzen die letzten Stellen des letzten Stands,

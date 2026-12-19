@@ -29,7 +29,7 @@ import {
   zeitstempelZuInput,
 } from '../format'
 import { gleicherEintrag, korrekturFrage, korrigierterEintrag } from '../tippfehler'
-import type { Entwurf, Listen, Messwert } from '../types'
+import type { Entwurf, Listen, Messwert, SpeicherErgebnis } from '../types'
 
 interface Props {
   tab: TabId
@@ -38,7 +38,7 @@ interface Props {
   entwurf: Entwurf
   onEntwurfChange: Dispatch<SetStateAction<Entwurf>>
   /** speichert und gibt die Zahl der per 20-Sekunden-Regel ersetzten Einträge zurück */
-  onSave: (neue: Messwert[], neueListeneintraege: Listen) => Promise<number>
+  onSave: (neue: Messwert[], neueListeneintraege: Listen, karte?: TabId) => Promise<SpeicherErgebnis>
   onDelete: (ids: string[]) => Promise<void>
   /** Schreibfehler eines Listeneintrags korrigieren; gibt die Zahl der angepassten Werte zurück */
   onListenKorrektur: (feldId: string, alt: string, neu: string) => Promise<number>
@@ -127,7 +127,7 @@ export default function Erfassen({
   }
 
   async function speichern(neue: Messwert[], neueListeneintraege: Listen = {}) {
-    const ersetzt = await onSave(neue, neueListeneintraege)
+    const { ersetzt, paket } = await onSave(neue, neueListeneintraege, sofort ? tab : undefined)
     setBlink(neue.map((m) => m.feld))
     setFehler(null)
     const ereignisse = EREIGNISSE.filter((e) => neue.some((m) => m.feld === e.ereignisFeld))
@@ -139,6 +139,7 @@ export default function Erfassen({
     setMeldung(
       `✓ ${text}${ereignisse.map((e) => ` · ${FELD_NACH_ID[e.feld].label} ${e.partizip}`).join('')}` +
         (ersetzt ? ' – korrigiert' : ' – gespeichert') +
+        (paket > eigene.length ? ` · eine Zeile mit ${paket} Werten` : '') +
         (zeitManuell || !sofort ? ` (${neue[0].zeit})` : ''),
     )
   }

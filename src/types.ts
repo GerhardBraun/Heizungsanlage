@@ -26,3 +26,9 @@ export interface Entwurf {
 }
 
 export const LEERER_ENTWURF: Entwurf = { eingaben: {}, neu: {}, aktion: {} }
+
+/** Ergebnis des Speicherns: ersetzte Einträge (Korrektur), Größe des Pakets nach dem Zusammenfassen (0 = keins) */
+export interface SpeicherErgebnis {
+  ersetzt: number
+  paket: number
+}
