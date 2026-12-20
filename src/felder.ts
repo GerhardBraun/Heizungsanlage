@@ -120,6 +120,8 @@ export interface ZahlFeld extends FeldBasis {
    * passt. Werte außerhalb des Bereichs werden nur nach Rückfrage gespeichert.
    */
   bereich?: [number, number]
+  /** 0 ist außerhalb des Bereichs ausdrücklich erlaubt (z. B. Soll 0 = Heizkreis aus) */
+  nullErlaubt?: boolean
   /**
    * fortlaufender Zählerstand: kürzere Eingabe ersetzt nur die letzten Stellen des
    * letzten Werts, mit Übertrag. Ohne Komma zählen die Ziffern in der letzten Stelle
@@ -151,7 +153,7 @@ const analog = (id: string, gruppe: GruppeId, label: string, bereich: [number, n
 // ohne Komma nie doppeldeutig (60 kann nicht 6,0 sein). Nur die Außentemperatur bleibt doppeldeutig.
 const RAUM: [number, number] = [4, 39]
 const LUFT: [number, number] = [5, 49]
-const WASSER: [number, number] = [10, 99]
+const WASSER: [number, number] = [10, 99.9]
 
 export const FELDER: Feld[] = [
   { id: 'alko_betriebsart', gruppe: 'alko', label: 'Betriebsart', typ: 'auswahl', optionen: ['Komfort', 'Aus'] },
@@ -177,13 +179,15 @@ export const FELDER: Feld[] = [
   { id: 'puffer_zustand', gruppe: 'puffer', label: 'Ladeaktivität', typ: 'liste' },
 
   // Reihenfolge wie auf dem Kesseldisplay: zuerst Ist (Vorlauf), dann Soll; *_ist = Vorlauf
-  temp('hk_pfarrhaus_ist', 'heizkreise', 'Pfarrhaus Vorlauf', WASSER),
-  temp('hk_pfarrhaus_soll', 'heizkreise', 'Pfarrhaus Soll', WASSER, { kurz: 'Soll' }),
-  analog('hk_pfarrhaus_ruecklauf', 'heizkreise', 'Pfarrhaus Rücklauf', [5, 99]),
-  temp('hk_gemeindehaus_ist', 'heizkreise', 'Gemeindehaus Vorlauf', WASSER),
-  temp('hk_gemeindehaus_soll', 'heizkreise', 'Gemeindehaus Soll', WASSER, { kurz: 'Soll' }),
-  analog('hk_gemeindehaus_ruecklauf', 'heizkreise', 'Gemeindehaus Rücklauf', [5, 99]),
+  // Soll 0 = Heizkreis aus
+  temp('hk_pfarrhaus_ist', 'heizkreise', 'Pfarrhaus Vorlauf', WASSER, { kurz: 'Ist' }),
+  temp('hk_pfarrhaus_soll', 'heizkreise', 'Pfarrhaus Soll', WASSER, { kurz: 'Soll', nullErlaubt: true }),
+  temp('hk_gemeindehaus_ist', 'heizkreise', 'Gemeindehaus Vorlauf', WASSER, { kurz: 'Ist' }),
+  temp('hk_gemeindehaus_soll', 'heizkreise', 'Gemeindehaus Soll', WASSER, { kurz: 'Soll', nullErlaubt: true }),
   temp('hk_aussen', 'heizkreise', 'Außentemperatur', [-30, 40]),
+  // Rückläufe: an den analogen Thermometern abgelesen, deshalb zuletzt
+  { ...analog('hk_pfarrhaus_ruecklauf', 'heizkreise', 'Pfarrhaus Rücklauf', [5, 99]), kurz: 'Pf' },
+  { ...analog('hk_gemeindehaus_ruecklauf', 'heizkreise', 'Gemeindehaus Rücklauf', [5, 99]), kurz: 'Gem' },
 
   { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 1, fortlaufend: true, unveraendert: true },
   { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0, fortlaufend: true, unveraendert: true },
@@ -216,9 +220,9 @@ export const ZEILEN: { label: string; titel?: string; felder: (string | null)[];
   // raster: 2 × 2, spaltenweise gefüllt – A H / E J, die Tab-Taste geht aber A → E → H → J (wie im Kesseldisplay)
   { label: 'Fühler', felder: ['puffer_a', 'puffer_e', 'puffer_h', 'puffer_j'], raster: true },
   { label: 'Vorlauf', titel: 'Pfarrhaus', felder: ['hk_pfarrhaus_ist', 'hk_pfarrhaus_soll'] },
-  { label: 'Rücklauf', felder: ['hk_pfarrhaus_ruecklauf', null] },
   { label: 'Vorlauf', titel: 'Gemeindehaus', felder: ['hk_gemeindehaus_ist', 'hk_gemeindehaus_soll'] },
-  { label: 'Rücklauf', felder: ['hk_gemeindehaus_ruecklauf', null] },
+  { label: 'Außentemperatur', felder: ['hk_aussen', null] },
+  { label: 'Rücklauf', felder: ['hk_pfarrhaus_ruecklauf', 'hk_gemeindehaus_ruecklauf'] },
 ]
 
 /**
@@ -268,6 +272,7 @@ export function istTemperatur(f: Feld): boolean {
 
 /** liegt ein Wert außerhalb des üblichen Bereichs eines Felds? */
 export function ausserhalb(f: Feld, n: number): boolean {
-  return f.typ === 'zahl' && f.bereich !== undefined && (n < f.bereich[0] || n > f.bereich[1])
+  if (f.typ !== 'zahl' || f.bereich === undefined || (n === 0 && f.nullErlaubt)) return false
+  return n < f.bereich[0] || n > f.bereich[1]
 }
 

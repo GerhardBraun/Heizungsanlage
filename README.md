@@ -11,7 +11,7 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
   gelegentlich: Abgastemperatur, Restsauerstoff (%), Rücklauftemperatur
 - *Pufferspeicher:* Ladezustand (%), Fühler A / H und E / J, Ladeaktivität (Liste)
 
-**Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf (Ist) und Soll, darunter Rücklauf; Außentemperatur (°C)
+**Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf Ist und Soll (Soll 0 = aus); Außentemperatur; Rücklauf Pf und Gem in einer Zeile (an den analogen Thermometern abgelesen) (°C)
 
 **Registerkarte Lauf:** Betriebsstunden, Brennerstarts, Gesamtverbrauch (t), Tageszähler (t), Vorrat (kg)
 – je Feld ein Knopf „unverändert“, der den letzten Wert zum neuen Zeitpunkt übernimmt

@@ -428,6 +428,12 @@ button.unveraendert.active {
   min-width: 0.9rem;
 }
 
+/* in Zeilen gleich breite Beschriftungen, damit die Eingabefelder untereinander gleich stehen */
+.feld-eingabe.mehrfach:not(.raster) .teil-label {
+  width: 1.9rem;
+  flex: none;
+}
+
 .teilfeld .zahl-eingabe {
   flex: 1;
   min-width: 0;
