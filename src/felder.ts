@@ -164,8 +164,8 @@ export const FELDER: Feld[] = [
   analog('alko_vorlauf', 'alko', 'Vorlauf', [5, 99]),
 
   { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
-  temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
   { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
+  temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
   // Abgastemperatur: 20–199,9 °C ist eindeutig (125 → 125,0; 1250 → 125,0; 60 → 60,0)
   temp('p5_abgas', 'p5', 'Abgastemperatur', [20, 199.9], { gelegentlich: true }),
   { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, gelegentlich: true },
@@ -231,7 +231,7 @@ export const ZEILEN: { label: string; titel?: string; felder: (string | null)[];
  * Es bleibt dasselbe Feld: gleiche Werte, gleicher Verlauf.
  */
 export const AUCH_ANZEIGEN: { feld: string; gruppe: GruppeId; nach: string }[] = [
-  { feld: 'lauf_vorrat', gruppe: 'p5', nach: 'p5_sollansteuerung' },
+  { feld: 'lauf_vorrat', gruppe: 'p5', nach: 'p5_temperatur' },
 ]
 
 /**
