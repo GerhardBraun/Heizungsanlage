@@ -543,11 +543,11 @@ export default function Erfassen({
   }
 
   /** mehrere Felder in einer Zeile (siehe ZEILEN) */
-  function zeilenBlock(label: string, titel: string | undefined, plaetze: (Feld | null)[], raster = false) {
+  function zeilenBlock(label: string, titel: string | undefined, plaetze: (Feld | null)[], raster = false, trenner = false) {
     const felder = plaetze.filter((x): x is Feld => !!x)
     const f = felder.find((x) => fehler?.feld === x.id)
     return (
-      <div key={felder[0].id} className="feld">
+      <div key={felder[0].id} className={trenner ? 'feld trenner' : 'feld'}>
         {titel && <div className="zeilen-titel">{titel}</div>}
         <div className="feld-zeile">
           <div className="feld-kopf">
@@ -581,7 +581,13 @@ export default function Erfassen({
         ergebnis.push(feldBlock(feld))
       } else if (zeile.felder[0] === feld.id) {
         ergebnis.push(
-          zeilenBlock(zeile.label, zeile.titel, zeile.felder.map((id) => (id ? FELD_NACH_ID[id] : null)), zeile.raster),
+          zeilenBlock(
+            zeile.label,
+            zeile.titel,
+            zeile.felder.map((id) => (id ? FELD_NACH_ID[id] : null)),
+            zeile.raster,
+            zeile.trenner,
+          ),
         )
       }
       for (const a of AUCH_ANZEIGEN.filter((x) => x.nach === feld.id)) ergebnis.push(feldBlock(FELD_NACH_ID[a.feld]))

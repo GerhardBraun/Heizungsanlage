@@ -392,6 +392,12 @@ button.unveraendert.active {
   padding-left: 8.1rem;
 }
 
+.feld.trenner {
+  border-top: 1px solid #2a2a2a;
+  padding-top: 0.5rem;
+  margin-top: 0.2rem;
+}
+
 .zeilen-titel {
   font-size: 0.88rem;
   font-weight: 600;

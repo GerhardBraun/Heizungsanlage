@@ -215,14 +215,15 @@ export const FELDER: Feld[] = [
  * ihres ersten Felds in FELDER; die Reihenfolge in FELDER bestimmt weiter Verlauf und Export.
  * null = leerer Platz (damit Felder untereinander gleich breit bleiben); titel = Überschrift darüber.
  */
-export const ZEILEN: { label: string; titel?: string; felder: (string | null)[]; raster?: boolean }[] = [
+export const ZEILEN: { label: string; titel?: string; felder: (string | null)[]; raster?: boolean; trenner?: boolean }[] = [
   { label: 'SUP-Temperatur', felder: ['alko_sup_min', 'alko_sup_max'] },
   // raster: 2 × 2, spaltenweise gefüllt – A H / E J, die Tab-Taste geht aber A → E → H → J (wie im Kesseldisplay)
   { label: 'Fühler', felder: ['puffer_a', 'puffer_e', 'puffer_h', 'puffer_j'], raster: true },
-  { label: 'Vorlauf', titel: 'Pfarrhaus', felder: ['hk_pfarrhaus_ist', 'hk_pfarrhaus_soll'] },
-  { label: 'Vorlauf', titel: 'Gemeindehaus', felder: ['hk_gemeindehaus_ist', 'hk_gemeindehaus_soll'] },
+  { label: 'Pfarrhaus', titel: 'Vorlauf', felder: ['hk_pfarrhaus_ist', 'hk_pfarrhaus_soll'] },
+  { label: 'Gemeindehaus', felder: ['hk_gemeindehaus_ist', 'hk_gemeindehaus_soll'] },
   { label: 'Außentemperatur', felder: ['hk_aussen', null] },
-  { label: 'Rücklauf', felder: ['hk_pfarrhaus_ruecklauf', 'hk_gemeindehaus_ruecklauf'] },
+  // trenner: Linie darüber (Rückläufe werden an den analogen Thermometern abgelesen, nicht im Display)
+  { label: 'Rücklauf', felder: ['hk_pfarrhaus_ruecklauf', 'hk_gemeindehaus_ruecklauf'], trenner: true },
 ]
 
 /**
