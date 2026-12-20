@@ -37,6 +37,8 @@ Zeitstempel. Weicht die Eingabe nur in Groß-/Kleinschreibung ab, gilt der beste
   Außentemperatur (`12` → 1,2 °C) – dort zeigt die Vorschau die Lesart
 – Abgastemperatur 20 bis 199,9 °C: `125` → 125,0 °C, `1250` → 125,0 °C
 
+**Restsauerstoff** (0,0 bis 21,0 %): ohne Komma immer Zehntel – `85` → 8,5 %, `8` → 0,8 %, `210` → 21,0 %.
+
 Während der Eingabe steht links im Feld, wie die Eingabe gelesen wird (z. B. „= 14,2“).
 
 **Fühler A/E/H/J** stehen als A H / E J, die Tab-Taste springt aber A → E → H → J (wie im Kesseldisplay).

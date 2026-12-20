@@ -160,15 +160,16 @@ export const FELDER: Feld[] = [
   { id: 'alko_stufe', gruppe: 'alko', label: 'Stufe', typ: 'auswahl', optionen: ['0', '1', '2'] },
   temp('alko_sup_min', 'alko', 'SUP-Temperatur min', LUFT, { kurz: 'min' }),
   temp('alko_sup_max', 'alko', 'SUP-Temperatur max', LUFT, { kurz: 'max' }),
-  temp('alko_raumfuehler', 'alko', 'Raumfühler', RAUM),
   analog('alko_vorlauf', 'alko', 'Vorlauf', [5, 99]),
+  temp('alko_raumfuehler', 'alko', 'Raumfühler', RAUM),
 
   { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
   { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
   temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
   // Abgastemperatur: 20–199,9 °C ist eindeutig (125 → 125,0; 1250 → 125,0; 60 → 60,0)
   temp('p5_abgas', 'p5', 'Abgastemperatur', [20, 199.9], { gelegentlich: true }),
-  { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, gelegentlich: true },
+  // Restsauerstoff 0,0–21,0 %: ohne Komma immer Zehntel (85 → 8,5; 8 → 0,8), weil 1–21 auch als ganze Zahl möglich wäre
+  { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, bereich: [0, 21], gelegentlich: true },
   temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', WASSER, { gelegentlich: true }),
 
   { id: 'puffer_ladezustand', gruppe: 'puffer', label: 'Ladezustand', typ: 'zahl', einheit: '%', dezimalen: 0 },
@@ -266,7 +267,7 @@ export function feldTitel(f: Feld): string {
   return f.gruppe === 'notiz' ? f.label : `${gruppe(f.gruppe).kurz} · ${f.label}`
 }
 
-/** Temperaturfelder mit üblichem Bereich (Lesart der Eingabe ohne Komma, siehe ZahlFeld.bereich) */
+/** Felder mit üblichem Bereich – Temperaturen und Restsauerstoff (Lesart der Eingabe ohne Komma, siehe ZahlFeld.bereich) */
 export function istTemperatur(f: Feld): boolean {
   return f.typ === 'zahl' && f.bereich !== undefined
 }
