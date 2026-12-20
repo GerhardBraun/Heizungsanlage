@@ -166,6 +166,7 @@ export const FELDER: Feld[] = [
   { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
   { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
   temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
+  analog('p5_vorlauf', 'p5', 'Vorlauf', [5, 99]),
   // Abgastemperatur: 20–199,9 °C ist eindeutig (125 → 125,0; 1250 → 125,0; 60 → 60,0)
   temp('p5_abgas', 'p5', 'Abgastemperatur', [20, 199.9], { gelegentlich: true }),
   // Restsauerstoff 0,0–21,0 %: ohne Komma immer Zehntel (85 → 8,5; 8 → 0,8), weil 1–21 auch als ganze Zahl möglich wäre
@@ -232,7 +233,7 @@ export const ZEILEN: { label: string; titel?: string; felder: (string | null)[];
  * Es bleibt dasselbe Feld: gleiche Werte, gleicher Verlauf.
  */
 export const AUCH_ANZEIGEN: { feld: string; gruppe: GruppeId; nach: string }[] = [
-  { feld: 'lauf_vorrat', gruppe: 'p5', nach: 'p5_temperatur' },
+  { feld: 'lauf_vorrat', gruppe: 'p5', nach: 'p5_ruecklauf' },
 ]
 
 /**

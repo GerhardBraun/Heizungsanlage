@@ -6,9 +6,9 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 ## Erfasste Größen
 
 **Registerkarte Geräte**
-- *AL-KO Luftheizgerät:* Betriebsart (Komfort/Aus), Stufe (0/1/2), SUP-Temperatur min und max, Raumfühler, Vorlauf
-- *P5 Pellet Kessel:* Zustand (Liste), Temperatur, Sollansteuerung (%), Vorrat (dasselbe Feld wie auf *Lauf*);
-  gelegentlich: Abgastemperatur, Restsauerstoff (%), Rücklauftemperatur
+- *AL-KO Luftheizgerät:* Betriebsart (Komfort/Aus), Stufe (0/1/2), SUP-Temperatur min und max, Vorlauf, Raumfühler
+- *P5 Pellet Kessel:* Zustand (Liste), Sollansteuerung (%), Temperatur, Vorlauf;
+  gelegentlich: Abgastemperatur, Restsauerstoff (%), Rücklauftemperatur, Vorrat (dasselbe Feld wie auf *Lauf*)
 - *Pufferspeicher:* Ladezustand (%), Fühler A / H und E / J, Ladeaktivität (Liste)
 
 **Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf Ist und Soll (Soll 0 = aus); Außentemperatur; Rücklauf Pf und Gem in einer Zeile (an den analogen Thermometern abgelesen) (°C)
@@ -31,7 +31,7 @@ Zeitstempel. Weicht die Eingabe nur in Groß-/Kleinschreibung ab, gilt der beste
 **Temperaturen** haben je Feld einen üblichen Bereich (`bereich` in src/felder.ts):
 – digital gemessene haben eine Nachkommastelle; ohne Komma wird zuerst durch 10 geteilt (`142` → 14,2 °C),
   liegt das außerhalb des Bereichs, gilt die Zahl selbst (Puffer `60` → 60,0 °C)
-– analog abgelesene (AL-KO-Vorlauf, Rücklauf der Heizkreise) sind ganze Grad; `600` → 60 °C
+– analog abgelesene (Vorlauf AL-KO und P5, Rücklauf der Heizkreise) sind ganze Grad; `600` → 60 °C
 – Werte außerhalb des Bereichs werden nur nach Rückfrage gespeichert
 – die Bereiche sind so gewählt, dass keine Eingabe doppeldeutig ist; einzige Ausnahme ist die
   Außentemperatur (`12` → 1,2 °C) – dort zeigt die Vorschau die Lesart
