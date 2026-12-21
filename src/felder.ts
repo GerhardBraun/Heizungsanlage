@@ -164,6 +164,8 @@ export const FELDER: Feld[] = [
   temp('alko_raumfuehler', 'alko', 'Raumfühler', RAUM),
 
   { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
+  // Saugzugsteuerung: ganze Prozent, immer zweistellig (10–99 %)
+  { id: 'p5_saugzug', gruppe: 'p5', label: 'Saugzugsteuerung', typ: 'zahl', einheit: '%', dezimalen: 0, bereich: [10, 99] },
   { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
   temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
   analog('p5_vorlauf', 'p5', 'Vorlauf', [5, 99]),
@@ -268,7 +270,7 @@ export function feldTitel(f: Feld): string {
   return f.gruppe === 'notiz' ? f.label : `${gruppe(f.gruppe).kurz} · ${f.label}`
 }
 
-/** Felder mit üblichem Bereich – Temperaturen und Restsauerstoff (Lesart der Eingabe ohne Komma, siehe ZahlFeld.bereich) */
+/** Felder mit üblichem Bereich – Temperaturen, Restsauerstoff, Saugzugsteuerung (Lesart der Eingabe ohne Komma, siehe ZahlFeld.bereich) */
 export function istTemperatur(f: Feld): boolean {
   return f.typ === 'zahl' && f.bereich !== undefined
 }
