@@ -495,7 +495,8 @@ export default function Erfassen({
                 onBlur={() => feldVerlassen(feld)}
                 onKeyDown={sofort ? enterVerlaesst : undefined}
               />
-              {feld.einheit && <span className="einheit">{feld.einheit}</span>}
+              {/* auch ohne Einheit: gleicher Platz, damit die Felder gleich breit sind */}
+              <span className="einheit">{feld.einheit}</span>
               {mitUnveraendert && (
                 <button
                   type="button"
