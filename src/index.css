@@ -564,10 +564,12 @@ button.loeschen {
 
 /* --- Navigation --- */
 
-/* Registerkarten als feste Kopfzeile */
+/* Registerkarten als feste Kopfzeile; --vv-top: Verschiebung des sichtbaren Bereichs bei
+   eingeblendeter Tastatur (Browser ohne interactive-widget=resizes-content, z. B. Safari) */
 .tabbar {
   position: sticky;
   top: 0;
+  transform: translateY(var(--vv-top, 0px));
   z-index: 10;
   display: flex;
   padding-top: env(safe-area-inset-top);

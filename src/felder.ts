@@ -169,7 +169,7 @@ export const FELDER: Feld[] = [
   { id: 'alko_betriebsart', gruppe: 'alko', label: 'Betriebsart', typ: 'auswahl', optionen: ['Komfort', 'Aus'] },
   { id: 'alko_stufe', gruppe: 'alko', label: 'Stufe', typ: 'auswahl', optionen: ['0', '1', '2', '3'] },
   temp('alko_sup_min', 'alko', 'SUP-Temperatur min', LUFT, { kurz: 'min' }),
-  temp('alko_sup_max', 'alko', 'SUP-Temperatur max', LUFT, { kurz: 'max' }),
+  temp('alko_sup_max', 'alko', 'SUP-Temperatur max', [8, 79.9], { kurz: 'max' }),
   { ...analog('alko_vorlauf', 'alko', 'Vorlauf', [5, 99]), kurz: 'Vorlauf' },
   { ...analog('alko_ruecklauf', 'alko', 'Rücklauf', [5, 99]), kurz: 'Rücklauf' },
   temp('alko_raumfuehler', 'alko', 'Raumfühler', RAUM),

@@ -26,6 +26,21 @@ function listenZusammenfuehren(alt: Listen, neu: Listen): Listen {
 }
 
 export default function App() {
+  // Kopfzeile bei eingeblendeter Tastatur am oberen Rand des sichtbaren Bereichs halten: wo der
+  // Browser den sichtbaren Bereich verschiebt statt die Seite zu verkleinern, um diesen Versatz verschieben
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const anpassen = () => document.documentElement.style.setProperty('--vv-top', `${Math.max(0, vv.offsetTop)}px`)
+    vv.addEventListener('resize', anpassen)
+    vv.addEventListener('scroll', anpassen)
+    anpassen()
+    return () => {
+      vv.removeEventListener('resize', anpassen)
+      vv.removeEventListener('scroll', anpassen)
+    }
+  }, [])
+
   const [tab, setTab] = useState<Tab>('geraete')
   const [messwerte, setMesswerte] = useState<Messwert[]>([])
   const [listen, setListen] = useState<Listen>({})
