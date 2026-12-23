@@ -1,7 +1,7 @@
 // Definition aller erfassten Größen. Neue Größen werden hier ergänzt –
 // Formular, Verlauf und Export richten sich automatisch danach.
 
-export type TabId = 'geraete' | 'heizkreise' | 'lauf'
+export type TabId = 'geraete' | 'heizkreise' | 'lauf' | 'notiz'
 
 /**
  * sofort: jeder Wert wird beim Antippen bzw. Verlassen des Felds gespeichert (Messreihen);
@@ -11,6 +11,7 @@ export const ERFASSUNGS_TABS: { id: TabId; label: string; sofort: boolean }[] = 
   { id: 'geraete', label: 'Geräte', sofort: true },
   { id: 'heizkreise', label: 'Heizkreise', sofort: false },
   { id: 'lauf', label: 'Lauf', sofort: false },
+  { id: 'notiz', label: 'Freitext', sofort: false },
 ]
 
 export type GruppeId = 'alko' | 'p5' | 'puffer' | 'heizkreise' | 'lauf' | 'gottesdienst' | 'notiz'
@@ -21,7 +22,7 @@ export interface Gruppe {
   /** Kurzname für Verlauf und Export */
   kurz: string
   /** Registerkarte; null = am Ende jeder Erfassungs-Registerkarte */
-  tab: TabId | null
+  tab: TabId
 }
 
 export const GRUPPEN: Gruppe[] = [
@@ -31,7 +32,7 @@ export const GRUPPEN: Gruppe[] = [
   { id: 'heizkreise', name: 'Heizkreise', kurz: 'Heizkreis', tab: 'heizkreise' },
   { id: 'lauf', name: 'Lauf', kurz: 'Lauf', tab: 'lauf' },
   { id: 'gottesdienst', name: 'Gottesdienst', kurz: 'Gottesdienst', tab: 'lauf' },
-  { id: 'notiz', name: 'Freitext', kurz: 'Freitext', tab: null },
+  { id: 'notiz', name: 'Freitext', kurz: 'Freitext', tab: 'notiz' },
 ]
 
 /** Füllmenge des Vorratsbehälters nach dem Auffüllen */
@@ -160,7 +161,8 @@ export const FELDER: Feld[] = [
   { id: 'alko_stufe', gruppe: 'alko', label: 'Stufe', typ: 'auswahl', optionen: ['0', '1', '2'] },
   temp('alko_sup_min', 'alko', 'SUP-Temperatur min', LUFT, { kurz: 'min' }),
   temp('alko_sup_max', 'alko', 'SUP-Temperatur max', LUFT, { kurz: 'max' }),
-  analog('alko_vorlauf', 'alko', 'Vorlauf', [5, 99]),
+  { ...analog('alko_vorlauf', 'alko', 'Vorlauf', [5, 99]), kurz: 'Vorlauf' },
+  { ...analog('alko_ruecklauf', 'alko', 'Rücklauf', [5, 99]), kurz: 'Rücklauf' },
   temp('alko_raumfuehler', 'alko', 'Raumfühler', RAUM),
 
   { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
@@ -219,8 +221,19 @@ export const FELDER: Feld[] = [
  * ihres ersten Felds in FELDER; die Reihenfolge in FELDER bestimmt weiter Verlauf und Export.
  * null = leerer Platz (damit Felder untereinander gleich breit bleiben); titel = Überschrift darüber.
  */
-export const ZEILEN: { label: string; titel?: string; felder: (string | null)[]; raster?: boolean; trenner?: boolean }[] = [
-  { label: 'SUP-Temperatur', felder: ['alko_sup_min', 'alko_sup_max'] },
+export const ZEILEN: {
+  label: string
+  titel?: string
+  felder: (string | null)[]
+  /** 2 × 2, spaltenweise gefüllt */
+  raster?: boolean
+  /** Linie darüber */
+  trenner?: boolean
+  /** breitere Feldbeschriftungen (für Wörter wie „Vorlauf“); Zeilen mit gleichem Wert stehen bündig */
+  langeBeschriftung?: boolean
+}[] = [
+  { label: 'SUP-Temperatur', felder: ['alko_sup_min', 'alko_sup_max'], langeBeschriftung: true },
+  { label: 'Heizkreis', felder: ['alko_vorlauf', 'alko_ruecklauf'], langeBeschriftung: true },
   // raster: 2 × 2, spaltenweise gefüllt – A H / E J, die Tab-Taste geht aber A → E → H → J (wie im Kesseldisplay)
   { label: 'Fühler', felder: ['puffer_a', 'puffer_e', 'puffer_h', 'puffer_j'], raster: true },
   { label: 'Pfarrhaus', titel: 'Vorlauf', felder: ['hk_pfarrhaus_ist', 'hk_pfarrhaus_soll'] },
@@ -249,12 +262,12 @@ export const FELD_NACH_ID: Record<string, Feld> = Object.fromEntries(FELDER.map(
 
 export const LISTEN_FELDER = FELDER.filter((f): f is ListenFeld => f.typ === 'liste')
 
-/** alle Felder, die auf einer Karte erfasst werden – mit mitangezeigten Feldern, Ereignissen und Freitext */
+/** alle Felder, die auf einer Karte erfasst werden – mit mitangezeigten Feldern und Ereignissen */
 export function felderDerKarte(tab: TabId): Set<string> {
   const ids = new Set<string>()
   for (const f of FELDER) {
     const t = GRUPPEN.find((g) => g.id === f.gruppe)?.tab
-    if (t === tab || t === null) ids.add(f.id)
+    if (t === tab) ids.add(f.id)
   }
   for (const a of AUCH_ANZEIGEN) if (GRUPPEN.find((g) => g.id === a.gruppe)?.tab === tab) ids.add(a.feld)
   for (const e of EREIGNISSE) if (ids.has(e.feld)) ids.add(e.ereignisFeld)

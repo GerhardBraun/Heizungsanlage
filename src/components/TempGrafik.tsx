@@ -20,6 +20,12 @@ const STRICHELUNG = [undefined, undefined, undefined, '6 4']
 const GESTRICHELT = '6 4'
 const GEPUNKTET = '1.5 3.5'
 const EIGENER_STIL: Record<string, { farbe: number; strich?: string }> = {
+  // AL-KO (5 Linien): Paare in einer Farbe
+  alko_sup_max: { farbe: 0 },
+  alko_sup_min: { farbe: 0, strich: GESTRICHELT },
+  alko_vorlauf: { farbe: 1 },
+  alko_ruecklauf: { farbe: 1, strich: GEPUNKTET },
+  alko_raumfuehler: { farbe: 2 },
   hk_pfarrhaus_ist: { farbe: 0 },
   hk_pfarrhaus_soll: { farbe: 0, strich: GESTRICHELT },
   hk_pfarrhaus_ruecklauf: { farbe: 0, strich: GEPUNKTET },
@@ -34,6 +40,7 @@ const KURZNAME: Record<string, string> = {
   alko_sup_max: 'SUP max',
   alko_raumfuehler: 'Raum',
   alko_vorlauf: 'Vorlauf',
+  alko_ruecklauf: 'Rücklauf',
   p5_temperatur: 'Kessel',
   p5_abgas: 'Abgas',
   p5_ruecklauf: 'Rücklauf',

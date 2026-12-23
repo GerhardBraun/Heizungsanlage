@@ -6,7 +6,7 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 ## Erfasste Größen
 
 **Registerkarte Geräte**
-- *AL-KO Luftheizgerät:* Betriebsart (Komfort/Aus), Stufe (0/1/2), SUP-Temperatur min und max, Vorlauf, Raumfühler
+- *AL-KO Luftheizgerät:* Betriebsart (Komfort/Aus), Stufe (0/1/2), SUP-Temperatur min und max, Heizkreis Vorlauf und Rücklauf, Raumfühler
 - *P5 Pellet Kessel:* Zustand (Liste), Saugzugsteuerung (%, 10–99 oder 0), Sollansteuerung (%), Temperatur, Vorlauf;
   gelegentlich: Abgastemperatur, Restsauerstoff (%), Rücklauftemperatur, Vorrat (dasselbe Feld wie auf *Lauf*)
 - *Pufferspeicher:* Ladezustand (%), Fühler A / H und E / J, Ladeaktivität (Liste)
@@ -20,7 +20,7 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 – je ein Kästchen „rückgängig“ entfernt beim Speichern das letzte Auffüllen bzw. Zurücksetzen (auf *Geräte* sofort nach Rückfrage)
 außerdem *Gottesdienst:* Besucherzahl, Empfinden (zu kalt / kühl / ausreichend / angenehm / zu warm)
 
-**Freitext** steht am Ende jeder Erfassungs-Registerkarte. Bei Freitext, Besucherzahl und Empfinden wird der letzte Wert nicht angezeigt.
+**Registerkarte Freitext:** eigene Karte mit Speichern-Knopf. Bei Freitext, Besucherzahl und Empfinden wird der letzte Wert nicht angezeigt.
 
 Listen („Liste“) werden im Gebrauch erweitert und unter *Daten* gepflegt.
 Ist ein neuer Eintrag offensichtlich die Korrektur eines Schreibfehlers eines bestehenden
@@ -31,7 +31,7 @@ Zeitstempel. Weicht die Eingabe nur in Groß-/Kleinschreibung ab, gilt der beste
 **Temperaturen** haben je Feld einen üblichen Bereich (`bereich` in src/felder.ts):
 – digital gemessene haben eine Nachkommastelle; ohne Komma wird zuerst durch 10 geteilt (`142` → 14,2 °C),
   liegt das außerhalb des Bereichs, gilt die Zahl selbst (Puffer `60` → 60,0 °C)
-– analog abgelesene (Vorlauf AL-KO und P5, Rücklauf der Heizkreise) sind ganze Grad; `600` → 60 °C
+– analog abgelesene (Vorlauf und Rücklauf AL-KO, Vorlauf P5, Rücklauf der Heizkreise) sind ganze Grad; `600` → 60 °C
 – Werte außerhalb des Bereichs werden nur nach Rückfrage gespeichert
 – die Bereiche sind so gewählt, dass keine Eingabe doppeldeutig ist; einzige Ausnahme ist die
   Außentemperatur (`12` → 1,2 °C) – dort zeigt die Vorschau die Lesart

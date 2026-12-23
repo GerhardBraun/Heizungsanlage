@@ -440,6 +440,10 @@ button.unveraendert.active {
   flex: none;
 }
 
+.feld-eingabe.mehrfach.lang .teil-label {
+  width: 3.3rem;
+}
+
 .teilfeld .zahl-eingabe {
   flex: 1;
   min-width: 0;
@@ -586,12 +590,13 @@ button.loeschen {
 
 .tabbar button {
   flex: 1;
+  min-width: 0;
   border: none;
   border-radius: 0;
   background: #1a1a1a;
   color: #aaa;
-  padding: 0.9rem 0.1rem;
-  font-size: 0.8rem;
+  padding: 0.9rem 0;
+  font-size: 0.76rem;
 }
 
 .tabbar button.active {

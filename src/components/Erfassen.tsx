@@ -85,7 +85,7 @@ export default function Erfassen({
 
   const sofort = ERFASSUNGS_TABS.find((t) => t.id === tab)?.sofort ?? false
   const { eingaben } = entwurf
-  const gruppen = GRUPPEN.filter((g) => g.tab === tab || g.tab === null)
+  const gruppen = GRUPPEN.filter((g) => g.tab === tab)
   const felderDesTabs = FELDER.filter((f) => !f.berechnet && gruppen.some((g) => g.id === f.gruppe))
 
   // letzter erfasster Wert je Feld
@@ -437,7 +437,7 @@ export default function Erfassen({
       case 'text':
         return (
           <textarea
-            rows={2}
+            rows={tab === 'notiz' ? 8 : 2}
             className={klassen}
             value={wert}
             onChange={(e) => setze(feld.id, e.target.value)}
@@ -543,7 +543,14 @@ export default function Erfassen({
   }
 
   /** mehrere Felder in einer Zeile (siehe ZEILEN) */
-  function zeilenBlock(label: string, titel: string | undefined, plaetze: (Feld | null)[], raster = false, trenner = false) {
+  function zeilenBlock(
+    label: string,
+    titel: string | undefined,
+    plaetze: (Feld | null)[],
+    raster = false,
+    trenner = false,
+    langeBeschriftung = false,
+  ) {
     const felder = plaetze.filter((x): x is Feld => !!x)
     const f = felder.find((x) => fehler?.feld === x.id)
     return (
@@ -554,7 +561,7 @@ export default function Erfassen({
             <span className="feld-label">{label}</span>
             {alter(felder)}
           </div>
-          <div className={raster ? 'feld-eingabe mehrfach raster' : 'feld-eingabe mehrfach'}>
+          <div className={`feld-eingabe mehrfach${raster ? ' raster' : ''}${langeBeschriftung ? ' lang' : ''}`}>
             {plaetze.map((x, i) =>
               x ? (
                 <div key={x.id} className="teilfeld">
@@ -587,6 +594,7 @@ export default function Erfassen({
             zeile.felder.map((id) => (id ? FELD_NACH_ID[id] : null)),
             zeile.raster,
             zeile.trenner,
+            zeile.langeBeschriftung,
           ),
         )
       }
@@ -602,8 +610,8 @@ export default function Erfassen({
         const regel = felder.filter((f) => !f.gelegentlich)
         const gelegentlich = felder.filter((f) => f.gelegentlich)
         return (
-          <section key={g.id} className={g.tab ? 'geraet' : 'geraet ohne-rahmen'}>
-            {g.tab && <h2>{g.name}</h2>}
+          <section key={g.id} className={g.id === 'notiz' ? 'geraet ohne-rahmen' : 'geraet'}>
+            {g.id !== 'notiz' && <h2>{g.name}</h2>}
             {bloecke(regel)}
             {gelegentlich.length > 0 && (
               <details
