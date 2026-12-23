@@ -313,25 +313,9 @@ button.unveraendert.active {
   padding-left: 8.1rem;
 }
 
-.gelegentlich {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.gelegentlich summary {
-  cursor: pointer;
-  color: #aaa;
-  font-size: 0.85rem;
-  padding: 0.2rem 0;
-}
-
-.gelegentlich[open] summary {
-  margin-bottom: 0.4rem;
-}
-
-.gelegentlich .feld + .feld {
-  margin-top: 0.4rem;
+/* „Aufheizvorgang beobachten“ oben im Abschnitt P5 */
+label.checkbox.aufheizen {
+  margin: 0.1rem 0 0.2rem;
 }
 
 .status-leiste {

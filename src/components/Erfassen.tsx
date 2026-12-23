@@ -44,7 +44,7 @@ interface Props {
 }
 
 const NEUER_EINTRAG = '__neu__'
-const AUFGEKLAPPT_KEY = 'heizung.aufgeklappt'
+const AUFHEIZEN_KEY = 'heizung.aufheizen'
 
 /**
  * Karten mit „sofort“ (Messreihen) speichern jedes Feld beim Antippen bzw. Verlassen;
@@ -65,22 +65,13 @@ export default function Erfassen({
   const [meldung, setMeldung] = useState('')
   const [fehler, setFehler] = useState<{ feld: string; text: string } | null>(null)
   const [blink, setBlink] = useState<string[]>([])
-  // aufgeklappte „Gelegentliche Messungen“ je Gruppe – bleibt beim Speichern und Neuladen erhalten
-  const [aufgeklappt, setAufgeklappt] = useState<string[]>(() => {
-    try {
-      return JSON.parse(localStorage.getItem(AUFGEKLAPPT_KEY) ?? '[]')
-    } catch {
-      return []
-    }
-  })
+  // „Aufheizvorgang beobachten“: blendet die Felder mit `aufheizen` ein und speichert jeden Wert
+  // mit eigenem Zeitstempel (kein Zusammenfassen zum Paket) – bleibt beim Neuladen erhalten
+  const [aufheizen, setAufheizenState] = useState(() => localStorage.getItem(AUFHEIZEN_KEY) === '1')
 
-  function klappen(gruppeId: string, offen: boolean) {
-    setAufgeklappt((a) => {
-      if (offen === a.includes(gruppeId)) return a
-      const neu = offen ? [...a, gruppeId] : a.filter((x) => x !== gruppeId)
-      localStorage.setItem(AUFGEKLAPPT_KEY, JSON.stringify(neu))
-      return neu
-    })
+  function setAufheizen(an: boolean) {
+    setAufheizenState(an)
+    localStorage.setItem(AUFHEIZEN_KEY, an ? '1' : '0')
   }
 
   const sofort = ERFASSUNGS_TABS.find((t) => t.id === tab)?.sofort ?? false
@@ -126,7 +117,7 @@ export default function Erfassen({
   }
 
   async function speichern(neue: Messwert[], neueListeneintraege: Listen = {}) {
-    const { ersetzt, paket } = await onSave(neue, neueListeneintraege, sofort ? tab : undefined)
+    const { ersetzt, paket } = await onSave(neue, neueListeneintraege, sofort && !aufheizen ? tab : undefined)
     setBlink(neue.map((m) => m.feld))
     setFehler(null)
     const ereignisse = EREIGNISSE.filter((e) => neue.some((m) => m.feld === e.ereignisFeld))
@@ -607,22 +598,17 @@ export default function Erfassen({
     <div className="form">
       {gruppen.map((g) => {
         const felder = felderDesTabs.filter((f) => f.gruppe === g.id)
-        const regel = felder.filter((f) => !f.gelegentlich)
-        const gelegentlich = felder.filter((f) => f.gelegentlich)
+        const mitAufheizen = felder.some((f) => f.aufheizen)
         return (
           <section key={g.id} className={g.id === 'notiz' ? 'geraet ohne-rahmen' : 'geraet'}>
             {g.id !== 'notiz' && <h2>{g.name}</h2>}
-            {bloecke(regel)}
-            {gelegentlich.length > 0 && (
-              <details
-                className="gelegentlich"
-                open={aufgeklappt.includes(g.id)}
-                onToggle={(e) => klappen(g.id, e.currentTarget.open)}
-              >
-                <summary>Gelegentliche Messungen</summary>
-                {bloecke(gelegentlich)}
-              </details>
+            {mitAufheizen && (
+              <label className="checkbox aufheizen">
+                <input type="checkbox" checked={aufheizen} onChange={(e) => setAufheizen(e.target.checked)} />
+                Aufheizvorgang beobachten
+              </label>
             )}
+            {bloecke(felder.filter((f) => aufheizen || !f.aufheizen))}
           </section>
         )
       })}
@@ -645,7 +631,10 @@ export default function Erfassen({
       {sofort && (
         <p className="hinweis">
           Jeder Wert wird sofort gespeichert. Ein neuer Wert innerhalb von {KORREKTUR_SEKUNDEN} Sekunden ersetzt den
-          vorigen desselben Felds.
+          vorigen desselben Felds.{' '}
+          {aufheizen
+            ? 'Aufheizvorgang: jeder Wert behält seinen eigenen Zeitstempel.'
+            : `Werte, die kurz nacheinander (höchstens ${KORREKTUR_SEKUNDEN} Sekunden Abstand) eingetragen werden, stehen zusammen unter dem jüngsten Zeitstempel.`}
         </p>
       )}
 

@@ -89,8 +89,8 @@ interface FeldBasis {
   label: string
   /** Kurzbeschriftung, wenn das Feld mit anderen in einer Zeile steht (siehe ZEILEN) */
   kurz?: string
-  /** nur gelegentlich gemessen – im Formular eingeklappt */
-  gelegentlich?: boolean
+  /** nur beim Beobachten des Aufheizvorgangs eingeblendet (Kästchen „Aufheizvorgang beobachten“) */
+  aufheizen?: boolean
   /** wird nicht eingegeben, sondern beim Speichern berechnet */
   berechnet?: boolean
   /** letzten Wert nicht anzeigen (kein Platzhalter, keine Markierung, keine Altersangabe) */
@@ -167,15 +167,15 @@ export const FELDER: Feld[] = [
 
   { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
   // Saugzugsteuerung: ganze Prozent, zweistellig (10–99 %) oder 0 (aus)
-  { id: 'p5_saugzug', gruppe: 'p5', label: 'Saugzugsteuerung', typ: 'zahl', einheit: '%', dezimalen: 0, bereich: [10, 99], nullErlaubt: true },
+  { id: 'p5_saugzug', gruppe: 'p5', label: 'Saugzugsteuerung', typ: 'zahl', einheit: '%', dezimalen: 0, bereich: [10, 99], nullErlaubt: true, aufheizen: true },
   { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
   temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
   analog('p5_vorlauf', 'p5', 'Vorlauf', [5, 99]),
   // Abgastemperatur: 20–199,9 °C ist eindeutig (125 → 125,0; 1250 → 125,0; 60 → 60,0)
-  temp('p5_abgas', 'p5', 'Abgastemperatur', [20, 199.9], { gelegentlich: true }),
+  temp('p5_abgas', 'p5', 'Abgastemperatur', [20, 199.9], { aufheizen: true }),
   // Restsauerstoff 0,0–21,0 %: ohne Komma immer Zehntel (85 → 8,5; 8 → 0,8), weil 1–21 auch als ganze Zahl möglich wäre
-  { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, bereich: [0, 21], gelegentlich: true },
-  temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', WASSER, { gelegentlich: true }),
+  { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, bereich: [0, 21], aufheizen: true },
+  temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', WASSER, { aufheizen: true }),
 
   { id: 'puffer_ladezustand', gruppe: 'puffer', label: 'Ladezustand', typ: 'zahl', einheit: '%', dezimalen: 0 },
   temp('puffer_a', 'puffer', 'Fühler A', WASSER, { kurz: 'A' }),

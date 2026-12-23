@@ -7,8 +7,9 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 
 **Registerkarte Geräte**
 - *AL-KO Luftheizgerät:* Betriebsart (Komfort/Aus), Stufe (0/1/2), SUP-Temperatur min und max, Heizkreis Vorlauf und Rücklauf, Raumfühler
-- *P5 Pellet Kessel:* Zustand (Liste), Saugzugsteuerung (%, 10–99 oder 0), Sollansteuerung (%), Temperatur, Vorlauf;
-  gelegentlich: Abgastemperatur, Restsauerstoff (%), Rücklauftemperatur, Vorrat (dasselbe Feld wie auf *Lauf*)
+- *P5 Pellet Kessel:* Zustand (Liste), Sollansteuerung (%), Temperatur, Vorlauf;
+  mit dem Kästchen „Aufheizvorgang beobachten“ zusätzlich Saugzugsteuerung (%, 10–99 oder 0), Abgastemperatur,
+  Restsauerstoff (%), Rücklauftemperatur, Vorrat (dasselbe Feld wie auf *Lauf*)
 - *Pufferspeicher:* Ladezustand (%), Fühler A / H und E / J, Ladeaktivität (Liste)
 
 **Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf Ist und Soll (Soll 0 = aus); Außentemperatur; Rücklauf Pf und Gem in einer Zeile (an den analogen Thermometern abgelesen) (°C)
@@ -51,7 +52,8 @@ Werte, die auf *Geräte* in kurzen Abständen nacheinander eingetragen werden (j
 20 Sekunden nach dem vorigen), werden zu einem Paket unter dem jüngsten Zeitstempel zusammengefasst –
 im Verlauf und im Export eine Zeile mit allen Werten. Kommt dabei ein Feld erneut, das schon im Paket
 steht, gilt der neue Wert als Korrektur. Ein Wert nach mehr als 20 Sekunden beginnt ein neues Paket
-(Messreihe).
+(Messreihe). Bei „Aufheizvorgang beobachten“ wird nicht zusammengefasst: jeder Wert behält seinen
+eigenen Zeitstempel (sekundengenaue Messreihe); die 20-Sekunden-Korrektur je Feld bleibt.
 Die Karten *Heizkreise* und *Lauf* (mit Gottesdienst) sammeln die Eingaben und speichern sie erst mit „Speichern“.
 
 **Zählerstände als Kurzeingabe:** Ziffern ohne Komma ersetzen die letzten Stellen des letzten Stands,
