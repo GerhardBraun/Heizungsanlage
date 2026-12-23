@@ -14,15 +14,17 @@ export const ERFASSUNGS_TABS: { id: TabId; label: string; sofort: boolean }[] = 
   { id: 'notiz', label: 'Freitext', sofort: false },
 ]
 
-export type GruppeId = 'alko' | 'p5' | 'puffer' | 'heizkreise' | 'lauf' | 'gottesdienst' | 'notiz'
+export type GruppeId = 'alko' | 'p5' | 'puffer' | 'heizkreise' | 'lauf' | 'brennstoff' | 'gottesdienst' | 'notiz'
 
 export interface Gruppe {
   id: GruppeId
   name: string
   /** Kurzname für Verlauf und Export */
   kurz: string
-  /** Registerkarte; null = am Ende jeder Erfassungs-Registerkarte */
+  /** Registerkarte */
   tab: TabId
+  /** Überschrift im Formular, falls anders als name */
+  ueberschrift?: string
 }
 
 export const GRUPPEN: Gruppe[] = [
@@ -30,7 +32,9 @@ export const GRUPPEN: Gruppe[] = [
   { id: 'p5', name: 'P5 Pellet Kessel', kurz: 'P5', tab: 'geraete' },
   { id: 'puffer', name: 'Pufferspeicher', kurz: 'Puffer', tab: 'geraete' },
   { id: 'heizkreise', name: 'Heizkreise', kurz: 'Heizkreis', tab: 'heizkreise' },
-  { id: 'lauf', name: 'Lauf', kurz: 'Lauf', tab: 'lauf' },
+  // Karte Lauf wie die Registerseiten im Kesseldisplay: P5 (Betriebsstunden, Brennerstarts) und Brennstoff-Vorrat
+  { id: 'lauf', name: 'Lauf', kurz: 'Lauf', tab: 'lauf', ueberschrift: 'P5 Pellet Kessel' },
+  { id: 'brennstoff', name: 'Brennstoff-Vorrat', kurz: 'Brennstoff', tab: 'lauf' },
   { id: 'gottesdienst', name: 'Gottesdienst', kurz: 'Gottesdienst', tab: 'lauf' },
   { id: 'notiz', name: 'Freitext', kurz: 'Freitext', tab: 'notiz' },
 ]
@@ -197,11 +201,11 @@ export const FELDER: Feld[] = [
 
   { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 1, fortlaufend: true, unveraendert: true },
   { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0, fortlaufend: true, unveraendert: true },
-  { id: 'lauf_gesamtverbrauch', gruppe: 'lauf', label: 'Gesamtverbrauch', typ: 'zahl', einheit: 't', dezimalen: 2, fortlaufend: true, unveraendert: true },
-  { id: 'lauf_tageszaehler', gruppe: 'lauf', label: 'Tageszähler', typ: 'zahl', einheit: 't', dezimalen: 2, fortlaufend: true, unveraendert: true },
-  { id: 'lauf_tageszaehler_zurueckgesetzt', gruppe: 'lauf', label: 'Zurückgesetzt (Stand davor)', typ: 'zahl', einheit: 't', dezimalen: 2, berechnet: true },
-  { id: 'lauf_vorrat', gruppe: 'lauf', label: 'Vorrat', typ: 'zahl', einheit: 'kg', unveraendert: true },
-  { id: 'lauf_nachgefuellt', gruppe: 'lauf', label: 'Nachgefüllt', typ: 'zahl', einheit: 'kg', berechnet: true },
+  { id: 'lauf_gesamtverbrauch', gruppe: 'brennstoff', label: 'Gesamtverbrauch', typ: 'zahl', einheit: 't', dezimalen: 2, fortlaufend: true, unveraendert: true },
+  { id: 'lauf_tageszaehler', gruppe: 'brennstoff', label: 'Tageszähler', typ: 'zahl', einheit: 't', dezimalen: 2, fortlaufend: true, unveraendert: true },
+  { id: 'lauf_tageszaehler_zurueckgesetzt', gruppe: 'brennstoff', label: 'Zurückgesetzt (Stand davor)', typ: 'zahl', einheit: 't', dezimalen: 2, berechnet: true },
+  { id: 'lauf_vorrat', gruppe: 'brennstoff', label: 'Vorrat', typ: 'zahl', einheit: 'kg', unveraendert: true },
+  { id: 'lauf_nachgefuellt', gruppe: 'brennstoff', label: 'Nachgefüllt', typ: 'zahl', einheit: 'kg', berechnet: true },
 
   { id: 'gd_besucher', gruppe: 'gottesdienst', label: 'Besucherzahl', typ: 'zahl', einheit: '', dezimalen: 0, ohneLetztenWert: true },
   {
@@ -250,6 +254,9 @@ export const ZEILEN: {
 export const AUCH_ANZEIGEN: { feld: string; gruppe: GruppeId; nach: string }[] = [
   { feld: 'lauf_vorrat', gruppe: 'p5', nach: 'p5_ruecklauf' },
 ]
+
+/** Korrekturzeitraum beim Beobachten des Aufheizvorgangs – kürzer, damit Messwerte eines schnellen Anstiegs erhalten bleiben */
+export const KORREKTUR_SEKUNDEN_AUFHEIZEN = 10
 
 /**
  * Zeitraum, in dem ein neuer Wert frühere Einträge desselben Felds ersetzt (Fehlerkorrektur).

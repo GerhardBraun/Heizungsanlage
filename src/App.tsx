@@ -5,7 +5,7 @@ import Verlauf from './components/Verlauf'
 import { EREIGNIS_ZU, EREIGNISSE, ERFASSUNGS_TABS, felderDerKarte, KORREKTUR_SEKUNDEN, type TabId } from './felder'
 import { parseZahl, zeitMs, zeitstempel } from './format'
 import { loadListen, loadMesswerte, saveListen, saveMesswerte } from './storage'
-import { LEERER_ENTWURF, type Entwurf, type Listen, type Messwert, type SpeicherErgebnis } from './types'
+import { LEERER_ENTWURF, type Entwurf, type Listen, type Messwert, type SpeicherErgebnis, type SpeicherOptionen } from './types'
 
 type Tab = TabId | 'verlauf' | 'daten'
 
@@ -66,7 +66,11 @@ export default function App() {
    * dem jüngsten Zeitstempel, wenn höchstens 20 Sekunden alt, auf den neuen Zeitstempel gezogen:
    * so entsteht eine Zeile mit allen Werten statt vieler Zeilen mit je einem Wert.
    */
-  async function addMesswerte(neue: Messwert[], neueListeneintraege: Listen, karte?: TabId): Promise<SpeicherErgebnis> {
+  async function addMesswerte(
+    neue: Messwert[],
+    neueListeneintraege: Listen,
+    { karte, korrekturSekunden = KORREKTUR_SEKUNDEN }: SpeicherOptionen = {},
+  ): Promise<SpeicherErgebnis> {
     let aktuell = await loadMesswerte()
     const ersetzt = new Set<string>()
     let paket = 0
@@ -78,7 +82,7 @@ export default function App() {
       const d = juengste ? t - zeitMs(juengste) : -1
       const imPaket = juengste ? aktuell.filter((m) => m.zeit === juengste) : []
       // nur zusammenfassen, wenn das Paket ganz von dieser Karte stammt (nicht etwa ein Lauf-Paket mit Vorrat)
-      if (d >= 0 && d <= KORREKTUR_SEKUNDEN * 1000 && imPaket.every((m) => ids.has(m.feld))) {
+      if (d >= 0 && d <= korrekturSekunden * 1000 && imPaket.every((m) => ids.has(m.feld))) {
         const neueFelder = new Set(neue.map((m) => m.feld))
         const ereignisseNeu = new Set([...neueFelder].map((f) => EREIGNIS_ZU[f]?.ereignisFeld).filter(Boolean))
         const paketIds = new Set(imPaket.map((m) => m.id))
@@ -99,7 +103,7 @@ export default function App() {
       const t = zeitMs(n.zeit)
       for (const m of aktuell) {
         const d = t - zeitMs(m.zeit)
-        if (m.feld === n.feld && d >= 0 && d <= KORREKTUR_SEKUNDEN * 1000) {
+        if (m.feld === n.feld && d >= 0 && d <= korrekturSekunden * 1000) {
           ersetzt.add(m.id)
           // mit einem ersetzten Stand auch dessen Ereignis (Nachfüllmenge, Zurücksetzen)
           const ereignis = EREIGNIS_ZU[m.feld]

@@ -14,7 +14,8 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 
 **Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf Ist und Soll (Soll 0 = aus); Außentemperatur; Rücklauf Pf und Gem in einer Zeile (an den analogen Thermometern abgelesen) (°C)
 
-**Registerkarte Lauf:** Betriebsstunden, Brennerstarts, Gesamtverbrauch (t), Tageszähler (t), Vorrat (kg)
+**Registerkarte Lauf** (wie die Registerseiten im Kesseldisplay): *P5 Pellet Kessel* mit Betriebsstunden und Brennerstarts;
+*Brennstoff-Vorrat* mit Gesamtverbrauch (t), Tageszähler (t), Vorrat (kg)
 – je Feld ein Knopf „unverändert“, der den letzten Wert zum neuen Zeitpunkt übernimmt
 – Vorrat mit „Auffüllen“: eingetragen wird der Vorrat vor dem Auffüllen, zusätzlich gespeichert die Nachfüllmenge bis 95 kg
 – Tageszähler mit „Zurücksetzen“: eingetragen wird der Stand vor dem Zurücksetzen, danach gilt 0,00 t
@@ -53,7 +54,7 @@ Werte, die auf *Geräte* in kurzen Abständen nacheinander eingetragen werden (j
 im Verlauf und im Export eine Zeile mit allen Werten. Kommt dabei ein Feld erneut, das schon im Paket
 steht, gilt der neue Wert als Korrektur. Ein Wert nach mehr als 20 Sekunden beginnt ein neues Paket
 (Messreihe). Bei „Aufheizvorgang beobachten“ wird nicht zusammengefasst: jeder Wert behält seinen
-eigenen Zeitstempel (sekundengenaue Messreihe); die 20-Sekunden-Korrektur je Feld bleibt.
+eigenen Zeitstempel (sekundengenaue Messreihe), und die Korrektur je Feld gilt nur 10 Sekunden.
 Die Karten *Heizkreise* und *Lauf* (mit Gottesdienst) sammeln die Eingaben und speichern sie erst mit „Speichern“.
 
 **Zählerstände als Kurzeingabe:** Ziffern ohne Komma ersetzen die letzten Stellen des letzten Stands,

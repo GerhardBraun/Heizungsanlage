@@ -1,3 +1,5 @@
+import type { TabId } from './felder'
+
 export interface Messwert {
   id: string
   /** Zeitstempel im Format YYYY-MM-DD hh:mm:ss (Ortszeit) */
@@ -31,4 +33,10 @@ export const LEERER_ENTWURF: Entwurf = { eingaben: {}, neu: {}, aktion: {} }
 export interface SpeicherErgebnis {
   ersetzt: number
   paket: number
+}
+
+/** Optionen beim Speichern: Karte für das Zusammenfassen zum Paket (nur Sofort-Speichern), Korrekturzeitraum */
+export interface SpeicherOptionen {
+  karte?: TabId
+  korrekturSekunden?: number
 }

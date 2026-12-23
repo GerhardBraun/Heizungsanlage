@@ -9,6 +9,7 @@ import {
   FELDER,
   GRUPPEN,
   KORREKTUR_SEKUNDEN,
+  KORREKTUR_SEKUNDEN_AUFHEIZEN,
   ZEILEN,
   type Ereignis,
   type Feld,
@@ -28,7 +29,7 @@ import {
   zeitstempelZuInput,
 } from '../format'
 import { gleicherEintrag, korrekturFrage, korrigierterEintrag } from '../tippfehler'
-import type { Entwurf, Listen, Messwert, SpeicherErgebnis } from '../types'
+import type { Entwurf, Listen, Messwert, SpeicherErgebnis, SpeicherOptionen } from '../types'
 
 interface Props {
   tab: TabId
@@ -37,7 +38,7 @@ interface Props {
   entwurf: Entwurf
   onEntwurfChange: Dispatch<SetStateAction<Entwurf>>
   /** speichert und gibt die Zahl der per 20-Sekunden-Regel ersetzten Einträge zurück */
-  onSave: (neue: Messwert[], neueListeneintraege: Listen, karte?: TabId) => Promise<SpeicherErgebnis>
+  onSave: (neue: Messwert[], neueListeneintraege: Listen, optionen?: SpeicherOptionen) => Promise<SpeicherErgebnis>
   onDelete: (ids: string[]) => Promise<void>
   /** Schreibfehler eines Listeneintrags korrigieren; gibt die Zahl der angepassten Werte zurück */
   onListenKorrektur: (feldId: string, alt: string, neu: string) => Promise<number>
@@ -117,7 +118,13 @@ export default function Erfassen({
   }
 
   async function speichern(neue: Messwert[], neueListeneintraege: Listen = {}) {
-    const { ersetzt, paket } = await onSave(neue, neueListeneintraege, sofort && !aufheizen ? tab : undefined)
+    const { ersetzt, paket } = await onSave(
+      neue,
+      neueListeneintraege,
+      sofort && aufheizen
+        ? { korrekturSekunden: KORREKTUR_SEKUNDEN_AUFHEIZEN }
+        : { karte: sofort ? tab : undefined },
+    )
     setBlink(neue.map((m) => m.feld))
     setFehler(null)
     const ereignisse = EREIGNISSE.filter((e) => neue.some((m) => m.feld === e.ereignisFeld))
@@ -601,7 +608,7 @@ export default function Erfassen({
         const mitAufheizen = felder.some((f) => f.aufheizen)
         return (
           <section key={g.id} className={g.id === 'notiz' ? 'geraet ohne-rahmen' : 'geraet'}>
-            {g.id !== 'notiz' && <h2>{g.name}</h2>}
+            {g.id !== 'notiz' && <h2>{g.ueberschrift ?? g.name}</h2>}
             {mitAufheizen && (
               <label className="checkbox aufheizen">
                 <input type="checkbox" checked={aufheizen} onChange={(e) => setAufheizen(e.target.checked)} />
@@ -630,8 +637,8 @@ export default function Erfassen({
 
       {sofort && (
         <p className="hinweis">
-          Jeder Wert wird sofort gespeichert. Ein neuer Wert innerhalb von {KORREKTUR_SEKUNDEN} Sekunden ersetzt den
-          vorigen desselben Felds.{' '}
+          Jeder Wert wird sofort gespeichert. Ein neuer Wert innerhalb von{' '}
+          {aufheizen ? KORREKTUR_SEKUNDEN_AUFHEIZEN : KORREKTUR_SEKUNDEN} Sekunden ersetzt den vorigen desselben Felds.{' '}
           {aufheizen
             ? 'Aufheizvorgang: jeder Wert behält seinen eigenen Zeitstempel.'
             : `Werte, die kurz nacheinander (höchstens ${KORREKTUR_SEKUNDEN} Sekunden Abstand) eingetragen werden, stehen zusammen unter dem jüngsten Zeitstempel.`}
