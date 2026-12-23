@@ -170,6 +170,13 @@ export default function App() {
 
   return (
     <div className="app">
+      <nav className="tabbar">
+        {TABS.map((t) => (
+          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
       <main className="content">
         {ERFASSUNGS_TABS.some((t) => t.id === tab) && (
           <Erfassen
@@ -197,13 +204,6 @@ export default function App() {
           />
         )}
       </main>
-      <nav className="tabbar">
-        {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
-            {t.label}
-          </button>
-        ))}
-      </nav>
     </div>
   )
 }
