@@ -290,6 +290,10 @@ button.unveraendert {
   color: #bbb;
 }
 
+button.unveraendert.platzhalter {
+  visibility: hidden;
+}
+
 button.unveraendert.active {
   background: var(--akzent-bg);
   border-color: var(--akzent);

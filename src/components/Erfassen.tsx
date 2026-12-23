@@ -448,6 +448,7 @@ export default function Erfassen({
         const zeigeVorschau = n !== null && formatZahl(n, feld.dezimalen) !== wert.trim()
         // „unverändert“ nur auf Karten mit Speichern-Knopf; dort rückt „Auffüllen“ in eine eigene Zeile
         const mitUnveraendert = feld.unveraendert && !sofort
+        const platzFuerUnveraendert = !sofort && !feld.unveraendert && felderDesTabs.some((f) => f.unveraendert)
         const letzterText = letzterAlsEingabe(feld)
         const ereignis = EREIGNIS_ZU[feld.id]
         const aktion = entwurf.aktion[feld.id]
@@ -505,6 +506,12 @@ export default function Erfassen({
                   title="letzten Wert zum neuen Zeitpunkt bestätigen"
                   onClick={() => setze(feld.id, wert === letzterText ? '' : letzterText)}
                 >
+                  unverändert
+                </button>
+              )}
+              {platzFuerUnveraendert && (
+                // unsichtbarer Platzhalter: gleich breit wie die Felder mit Knopf „unverändert“
+                <button type="button" className="unveraendert platzhalter" tabIndex={-1} aria-hidden="true">
                   unverändert
                 </button>
               )}
