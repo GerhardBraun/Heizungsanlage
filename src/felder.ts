@@ -125,6 +125,11 @@ export interface ZahlFeld extends FeldBasis {
    * passt. Werte außerhalb des Bereichs werden nur nach Rückfrage gespeichert.
    */
   bereich?: [number, number]
+  /**
+   * Nur Anzeige eines anderen Felds in anderer Einheit (siehe AUCH_ANZEIGEN): gespeichert wird
+   * `feld` mit Wert × faktor; angezeigt wird dessen Wert ÷ faktor.
+   */
+  ansichtVon?: { feld: string; faktor: number }
   /** 0 ist außerhalb des Bereichs ausdrücklich erlaubt (z. B. Soll 0 = Heizkreis aus) */
   nullErlaubt?: boolean
   /**
@@ -162,7 +167,7 @@ const WASSER: [number, number] = [10, 99.9]
 
 export const FELDER: Feld[] = [
   { id: 'alko_betriebsart', gruppe: 'alko', label: 'Betriebsart', typ: 'auswahl', optionen: ['Komfort', 'Aus'] },
-  { id: 'alko_stufe', gruppe: 'alko', label: 'Stufe', typ: 'auswahl', optionen: ['0', '1', '2'] },
+  { id: 'alko_stufe', gruppe: 'alko', label: 'Stufe', typ: 'auswahl', optionen: ['0', '1', '2', '3'] },
   temp('alko_sup_min', 'alko', 'SUP-Temperatur min', LUFT, { kurz: 'min' }),
   temp('alko_sup_max', 'alko', 'SUP-Temperatur max', LUFT, { kurz: 'max' }),
   { ...analog('alko_vorlauf', 'alko', 'Vorlauf', [5, 99]), kurz: 'Vorlauf' },
@@ -173,8 +178,8 @@ export const FELDER: Feld[] = [
   // Saugzugsteuerung: ganze Prozent, zweistellig (10–99 %) oder 0 (aus)
   { id: 'p5_saugzug', gruppe: 'p5', label: 'Saugzugsteuerung', typ: 'zahl', einheit: '%', dezimalen: 0, bereich: [10, 99], nullErlaubt: true, aufheizen: true },
   { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
-  temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
   analog('p5_vorlauf', 'p5', 'Vorlauf', [5, 99]),
+  temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
   // Abgastemperatur: 20–199,9 °C ist eindeutig (125 → 125,0; 1250 → 125,0; 60 → 60,0)
   temp('p5_abgas', 'p5', 'Abgastemperatur', [20, 199.9], { aufheizen: true }),
   // Restsauerstoff 0,0–21,0 %: ohne Komma immer Zehntel (85 → 8,5; 8 → 0,8), weil 1–21 auch als ganze Zahl möglich wäre
@@ -251,9 +256,28 @@ export const ZEILEN: {
  * Felder, die zusätzlich in einer anderen Gruppe angezeigt werden (direkt nach `nach`).
  * Es bleibt dasselbe Feld: gleiche Werte, gleicher Verlauf.
  */
-export const AUCH_ANZEIGEN: { feld: string; gruppe: GruppeId; nach: string }[] = [
-  { feld: 'lauf_vorrat', gruppe: 'p5', nach: 'p5_ruecklauf' },
+export const AUCH_ANZEIGEN: { feld: Feld; nach: string }[] = [
+  // Vorrat beim P5 in Prozent wie im Kesseldisplay (100 % = 95 kg); gespeichert wird lauf_vorrat in kg
+  {
+    feld: {
+      id: 'p5_vorrat_prozent',
+      gruppe: 'p5',
+      label: 'Vorrat',
+      typ: 'zahl',
+      einheit: '%',
+      dezimalen: 0,
+      bereich: [0, 100],
+      aufheizen: true,
+      ansichtVon: { feld: 'lauf_vorrat', faktor: VORRAT_VOLL_KG / 100 },
+    },
+    nach: 'p5_ruecklauf',
+  },
 ]
+
+/** Feld, unter dem gespeichert wird (bei einer Ansicht das angezeigte Feld) */
+export function speicherFeld(f: Feld): string {
+  return f.typ === 'zahl' && f.ansichtVon ? f.ansichtVon.feld : f.id
+}
 
 /** Korrekturzeitraum beim Beobachten des Aufheizvorgangs – kürzer, damit Messwerte eines schnellen Anstiegs erhalten bleiben */
 export const KORREKTUR_SEKUNDEN_AUFHEIZEN = 10
@@ -276,7 +300,7 @@ export function felderDerKarte(tab: TabId): Set<string> {
     const t = GRUPPEN.find((g) => g.id === f.gruppe)?.tab
     if (t === tab) ids.add(f.id)
   }
-  for (const a of AUCH_ANZEIGEN) if (GRUPPEN.find((g) => g.id === a.gruppe)?.tab === tab) ids.add(a.feld)
+  for (const a of AUCH_ANZEIGEN) if (GRUPPEN.find((g) => g.id === a.feld.gruppe)?.tab === tab) ids.add(speicherFeld(a.feld))
   for (const e of EREIGNISSE) if (ids.has(e.feld)) ids.add(e.ereignisFeld)
   return ids
 }

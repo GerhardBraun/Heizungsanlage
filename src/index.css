@@ -21,21 +21,18 @@ body {
   min-height: 100vh;
 }
 
+/* Die Seite selbst scrollt; die Kopfzeile klebt oben (sticky). Ein eigener Scroll-Container ließ
+   die Kopfzeile verschwinden, wenn der Browser beim Antippen eines Felds (Tastatur) die Seite schob. */
 .app {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
   background: #121212;
 }
 
 .content {
-  flex: 1;
-  min-height: 0;
   padding: 0.8rem 1rem 1rem;
-  overflow-y: auto;
 }
 
 .loading {
@@ -567,9 +564,11 @@ button.loeschen {
 
 /* --- Navigation --- */
 
-/* Registerkarten als feste Kopfzeile: eigene Zeile über dem scrollenden Inhalt */
+/* Registerkarten als feste Kopfzeile */
 .tabbar {
-  flex: none;
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   padding-top: env(safe-area-inset-top);
   border-bottom: 1px solid #2a2a2a;

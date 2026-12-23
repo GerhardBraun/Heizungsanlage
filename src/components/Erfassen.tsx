@@ -86,6 +86,17 @@ export default function Erfassen({
     for (const m of messwerte) {
       if (!map[m.feld] || m.zeit > map[m.feld].zeit) map[m.feld] = m
     }
+    // Ansichten (Vorrat in %): Stand des angezeigten Felds umgerechnet, nach einem Ereignis dessen Wert danach
+    for (const { feld } of AUCH_ANZEIGEN) {
+      if (feld.typ !== 'zahl' || !feld.ansichtVon) continue
+      const { feld: ziel, faktor } = feld.ansichtVon
+      const m = map[ziel]
+      if (!m || typeof m.wert !== 'number') continue
+      const e = EREIGNIS_ZU[ziel]
+      const ev = e && map[e.ereignisFeld]
+      const kg = e && ev && ev.zeit === m.zeit ? e.danach : m.wert
+      map[feld.id] = { ...m, feld: feld.id, wert: kg / faktor }
+    }
     return map
   }, [messwerte])
 
@@ -163,7 +174,14 @@ export default function Erfassen({
   // --- sofort speichern (Messreihen) ---
 
   async function sofortSpeichern(feld: Feld, wert: string | number, neueListeneintraege: Listen = {}) {
-    await speichern([{ id: neueId(), zeit: aktuelleZeit(), feld: feld.id, wert }], neueListeneintraege)
+    // Ansicht (Vorrat in %): als angezeigtes Feld in dessen Einheit speichern
+    const ansicht = feld.typ === 'zahl' ? feld.ansichtVon : undefined
+    const gespeichert =
+      ansicht && typeof wert === 'number'
+        ? { feld: ansicht.feld, wert: Math.round(wert * ansicht.faktor * 100) / 100 }
+        : { feld: feld.id, wert }
+    await speichern([{ id: neueId(), zeit: aktuelleZeit(), ...gespeichert }], neueListeneintraege)
+    if (ansicht) setBlink([feld.id])
     leere([feld.id])
   }
 
@@ -524,7 +542,7 @@ export default function Erfassen({
   }
 
   function feldBlock(feld: Feld) {
-    const breit = feld.typ === 'auswahl' && feld.optionen.length > 3
+    const breit = feld.typ === 'auswahl' && feld.optionen.length > 4
     return (
       <div key={feld.id} className="feld">
         {/* Auswahl mit vielen Optionen: Knöpfe über die ganze Breite, Beschriftung darüber */}
@@ -604,7 +622,7 @@ export default function Erfassen({
           ),
         )
       }
-      for (const a of AUCH_ANZEIGEN.filter((x) => x.nach === feld.id)) ergebnis.push(feldBlock(FELD_NACH_ID[a.feld]))
+      for (const a of AUCH_ANZEIGEN.filter((x) => x.nach === feld.id)) ergebnis.push(feldBlock(a.feld))
     }
     return ergebnis
   }
