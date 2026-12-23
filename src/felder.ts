@@ -130,6 +130,8 @@ export interface ZahlFeld extends FeldBasis {
    * `feld` mit Wert × faktor; angezeigt wird dessen Wert ÷ faktor.
    */
   ansichtVon?: { feld: string; faktor: number }
+  /** Eingabe nicht uminterpretieren (keine Lesart nach Bereich); der Bereich dient nur der Rückfrage */
+  wieEingegeben?: boolean
   /** 0 ist außerhalb des Bereichs ausdrücklich erlaubt (z. B. Soll 0 = Heizkreis aus) */
   nullErlaubt?: boolean
   /**
@@ -175,9 +177,9 @@ export const FELDER: Feld[] = [
   temp('alko_raumfuehler', 'alko', 'Raumfühler', RAUM),
 
   { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
-  // Saugzugsteuerung: ganze Prozent, zweistellig (10–99 %) oder 0 (aus)
-  { id: 'p5_saugzug', gruppe: 'p5', label: 'Saugzugsteuerung', typ: 'zahl', einheit: '%', dezimalen: 0, bereich: [10, 99], nullErlaubt: true, aufheizen: true },
-  { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0 },
+  // Saugzug- und Sollansteuerung: ganze Prozent 0–100, so übernommen, wie eingegeben
+  { id: 'p5_saugzug', gruppe: 'p5', label: 'Saugzugsteuerung', typ: 'zahl', einheit: '%', dezimalen: 0, bereich: [0, 100], wieEingegeben: true, aufheizen: true },
+  { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0, bereich: [0, 100], wieEingegeben: true },
   analog('p5_vorlauf', 'p5', 'Vorlauf', [5, 99]),
   temp('p5_temperatur', 'p5', 'Temperatur', WASSER),
   // Abgastemperatur: 20–199,9 °C ist eindeutig (125 → 125,0; 1250 → 125,0; 60 → 60,0)

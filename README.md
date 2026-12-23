@@ -8,7 +8,7 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 **Registerkarte Geräte**
 - *AL-KO Luftheizgerät:* Betriebsart (Komfort/Aus), Stufe (0/1/2/3), SUP-Temperatur min und max, Heizkreis Vorlauf und Rücklauf, Raumfühler
 - *P5 Pellet Kessel:* Zustand (Liste), Sollansteuerung (%), Vorlauf, Temperatur;
-  mit dem Kästchen „Aufheizvorgang beobachten“ zusätzlich Saugzugsteuerung (%, 10–99 oder 0), Abgastemperatur,
+  mit dem Kästchen „Aufheizvorgang beobachten“ zusätzlich Saugzugsteuerung (%), Abgastemperatur,
   Restsauerstoff (%), Rücklauftemperatur, Vorrat in % wie im Kesseldisplay
   (100 % = 95 kg; gespeichert wird derselbe Vorrat in kg wie auf *Lauf*, ohne Auffüllen/rückgängig)
 - *Pufferspeicher:* Ladezustand (%), Fühler A / H und E / J, Ladeaktivität (Liste)
@@ -39,6 +39,8 @@ Zeitstempel. Weicht die Eingabe nur in Groß-/Kleinschreibung ab, gilt der beste
 – die Bereiche sind so gewählt, dass keine Eingabe doppeldeutig ist; einzige Ausnahme ist die
   Außentemperatur (`12` → 1,2 °C) – dort zeigt die Vorschau die Lesart
 – Abgastemperatur 20 bis 199,9 °C: `125` → 125,0 °C, `1250` → 125,0 °C
+
+**Saugzug- und Sollansteuerung:** ganze Prozent 0 bis 100, so übernommen, wie eingegeben (über 100 nur nach Rückfrage).
 
 **Restsauerstoff** (0,0 bis 21,0 %): ohne Komma immer Zehntel – `85` → 8,5 %, `8` → 0,8 %, `210` → 21,0 %.
 

@@ -38,6 +38,7 @@ export function parseFeldZahl(feld: ZahlFeld, text: string, letzter?: number): n
   const n = parseZahl(text)
   if (n === null) return null
   const ohneKomma = !/[.,]/.test(text)
+  if (istTemperatur(feld) && feld.wieEingegeben) return feld.dezimalen === 0 ? Math.round(n) : n
   if (istTemperatur(feld)) {
     const analog = feld.dezimalen === 0
     if (!ohneKomma) return analog ? Math.round(n) : n
