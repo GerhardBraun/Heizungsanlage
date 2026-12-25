@@ -189,12 +189,14 @@ export const FELDER: Feld[] = [
   { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, bereich: [0, 21], aufheizen: true },
   temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', WASSER, { aufheizen: true }),
 
+  { id: 'puffer_zustand', gruppe: 'puffer', label: 'Ladeaktivität', typ: 'liste' },
   { id: 'puffer_ladezustand', gruppe: 'puffer', label: 'Ladezustand', typ: 'zahl', einheit: '%', dezimalen: 0 },
   temp('puffer_a', 'puffer', 'Fühler A', WASSER, { kurz: 'A' }),
   temp('puffer_e', 'puffer', 'Fühler E', WASSER, { kurz: 'E' }),
   temp('puffer_h', 'puffer', 'Fühler H', WASSER, { kurz: 'H' }),
   temp('puffer_j', 'puffer', 'Fühler J', WASSER, { kurz: 'J' }),
-  { id: 'puffer_zustand', gruppe: 'puffer', label: 'Ladeaktivität', typ: 'liste' },
+  // Druck in bar: einstellig ganze bar (3 → 3,0), zweistellig immer ÷10 (25 → 2,5)
+  { id: 'puffer_druck', gruppe: 'puffer', label: 'Druck', typ: 'zahl', einheit: 'bar', dezimalen: 1, bereich: [1, 5] },
 
   // Reihenfolge wie auf dem Kesseldisplay: zuerst Ist (Vorlauf), dann Soll; *_ist = Vorlauf
   // Soll 0 = Heizkreis aus

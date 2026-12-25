@@ -11,7 +11,7 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
   mit dem Kästchen „Aufheizvorgang beobachten“ zusätzlich Saugzugsteuerung (%), Abgastemperatur,
   Restsauerstoff (%), Rücklauftemperatur, Vorrat in % wie im Kesseldisplay
   (100 % = 95 kg; gespeichert wird derselbe Vorrat in kg wie auf *Lauf*, ohne Auffüllen/rückgängig)
-- *Pufferspeicher:* Ladezustand (%), Fühler A / H und E / J, Ladeaktivität (Liste)
+- *Pufferspeicher:* Ladeaktivität (Liste), Ladezustand (%), Fühler A / H und E / J, Druck (bar, 1,0–5,0: `3` → 3,0, `25` → 2,5)
 
 **Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf Ist und Soll (Soll 0 = aus); Außentemperatur; Rücklauf Pf und Gem in einer Zeile (an den analogen Thermometern abgelesen) (°C)
 
