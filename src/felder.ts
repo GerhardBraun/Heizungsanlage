@@ -168,8 +168,9 @@ const LUFT: [number, number] = [5, 49]
 const WASSER: [number, number] = [10, 99.9]
 
 export const FELDER: Feld[] = [
-  { id: 'alko_betriebsart', gruppe: 'alko', label: 'Betriebsart', typ: 'auswahl', optionen: ['Komfort', 'Aus'] },
+  { id: 'alko_betriebsart', gruppe: 'alko', label: 'Betriebsart', typ: 'auswahl', optionen: ['Aus', 'Start', 'Komfort'] },
   { id: 'alko_stufe', gruppe: 'alko', label: 'Stufe', typ: 'auswahl', optionen: ['0', '1', '2', '3'] },
+  { id: 'alko_pumpe', gruppe: 'alko', label: 'Pumpe', typ: 'auswahl', optionen: ['Auto', 'Aus', 'Ein'] },
   temp('alko_sup_min', 'alko', 'SUP-Temperatur min', LUFT, { kurz: 'min' }),
   temp('alko_sup_max', 'alko', 'SUP-Temperatur max', [8, 79.9], { kurz: 'max' }),
   { ...analog('alko_vorlauf', 'alko', 'Vorlauf', [5, 99]), kurz: 'Vorlauf' },
