@@ -103,8 +103,12 @@ export default function Daten({
 
       {meldung && <div className="meldung">{meldung}</div>}
 
-      <h2>Auswahllisten</h2>
-      <p className="hinweis">Neue Einträge entstehen auch direkt beim Erfassen („＋ neuer Eintrag …“).</p>
+      {LISTEN_FELDER.length > 0 && (
+        <>
+          <h2>Auswahllisten</h2>
+          <p className="hinweis">Neue Einträge entstehen auch direkt beim Erfassen („＋ neuer Eintrag …“).</p>
+        </>
+      )}
       {LISTEN_FELDER.map((f) => (
         <ListenPflege
           key={f.id}

@@ -106,12 +106,30 @@ interface FeldBasis {
 export interface AuswahlFeld extends FeldBasis {
   typ: 'auswahl'
   optionen: string[]
+  /**
+   * kleiner Knopf zwischen den beiden Optionen: schaltet beide ein und speichert diesen Wert
+   * (z. B. „Be- und Entladen“); ein großer Knopf allein schaltet ihn wieder aus
+   */
+  beides?: string
+}
+
+export interface ListenOption {
+  wert: string
+  /** Anzeige in der Liste, z. B. mit Nummer; ohne Angabe der Wert */
+  text?: string
 }
 
 export interface ListenFeld extends FeldBasis {
-  /** Auswahl aus einer Liste, die im Gebrauch erweitert wird */
+  /** Auswahlliste; ohne `fest` wird sie im Gebrauch erweitert */
   typ: 'liste'
+  /** feste Einträge (nicht erweiterbar, keine Pflege unter „Daten“) */
+  fest?: ListenOption[]
+  /** letzter Eintrag „Sonstiges …“ öffnet ein Eingabefeld für einen bisher nicht gesehenen Wert */
+  sonstiges?: boolean
 }
+
+/** Ablauf des P5 im Kesseldisplay – nummeriert ab „AGR reinigen“ */
+const P5_ABLAUF = ['AGR reinigen', 'Vorbereiten', 'Anheizen', 'Vorwärmen', 'Zünden', 'Startphase Heizen', 'Heizen', 'Stokerleeren', 'Abstellen Warten', 'Abreinigen']
 
 export interface ZahlFeld extends FeldBasis {
   typ: 'zahl'
@@ -177,7 +195,18 @@ export const FELDER: Feld[] = [
   temp('alko_sup_max', 'alko', 'SUP-Temperatur max', [8, 79.9], { kurz: 'max' }),
   temp('alko_raumfuehler', 'alko', 'Raumfühler', RAUM),
 
-  { id: 'p5_zustand', gruppe: 'p5', label: 'Zustand', typ: 'liste' },
+  {
+    id: 'p5_zustand',
+    gruppe: 'p5',
+    label: 'Zustand',
+    typ: 'liste',
+    fest: [
+      { wert: 'Betriebsbereit' },
+      ...P5_ABLAUF.map((wert, i) => ({ wert, text: `${i + 1} ${wert}` })),
+      { wert: 'Rost reinigen' },
+    ],
+    sonstiges: true,
+  },
   // Saugzug- und Sollansteuerung: ganze Prozent 0–100, so übernommen, wie eingegeben
   { id: 'p5_saugzug', gruppe: 'p5', label: 'Saugzugsteuerung', typ: 'zahl', einheit: '%', dezimalen: 0, bereich: [0, 100], wieEingegeben: true, aufheizen: true },
   { id: 'p5_sollansteuerung', gruppe: 'p5', label: 'Sollansteuerung', typ: 'zahl', einheit: '%', dezimalen: 0, bereich: [0, 100], wieEingegeben: true },
@@ -189,7 +218,14 @@ export const FELDER: Feld[] = [
   { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, bereich: [0, 21], aufheizen: true },
   temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', WASSER, { aufheizen: true }),
 
-  { id: 'puffer_zustand', gruppe: 'puffer', label: 'Ladeaktivität', typ: 'liste' },
+  { id: 'puffer_zustand', gruppe: 'puffer', label: 'Ladeaktivität', typ: 'auswahl', optionen: ['Beladen', 'Entladen'], beides: 'Be- und Entladen' },
+  {
+    id: 'puffer_anforderung',
+    gruppe: 'puffer',
+    label: 'akt. Zustand',
+    typ: 'liste',
+    fest: [{ wert: 'keine Anforderung' }, { wert: 'Anforderung vorhanden' }, { wert: 'Anforderung für vollständiges Laden' }],
+  },
   { id: 'puffer_ladezustand', gruppe: 'puffer', label: 'Ladezustand', typ: 'zahl', einheit: '%', dezimalen: 0 },
   temp('puffer_a', 'puffer', 'Fühler A', WASSER, { kurz: 'A' }),
   temp('puffer_e', 'puffer', 'Fühler E', WASSER, { kurz: 'E' }),
@@ -296,7 +332,13 @@ export const KORREKTUR_SEKUNDEN = 20
 
 export const FELD_NACH_ID: Record<string, Feld> = Object.fromEntries(FELDER.map((f) => [f.id, f]))
 
-export const LISTEN_FELDER = FELDER.filter((f): f is ListenFeld => f.typ === 'liste')
+/** im Gebrauch erweiterbare Listen (Pflege unter „Daten“) */
+export const LISTEN_FELDER = FELDER.filter((f): f is ListenFeld => f.typ === 'liste' && !f.fest)
+
+/** Einträge einer Auswahlliste: feste oder bisher erfasste */
+export function listenEintraege(f: ListenFeld, listen: Record<string, string[]>): ListenOption[] {
+  return f.fest ?? (listen[f.id] ?? []).map((wert) => ({ wert }))
+}
 
 /** alle Felder, die auf einer Karte erfasst werden – mit mitangezeigten Feldern und Ereignissen */
 export function felderDerKarte(tab: TabId): Set<string> {

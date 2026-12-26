@@ -10,6 +10,7 @@ import {
   GRUPPEN,
   KORREKTUR_SEKUNDEN,
   KORREKTUR_SEKUNDEN_AUFHEIZEN,
+  listenEintraege,
   ZEILEN,
   type Ereignis,
   type Feld,
@@ -216,6 +217,11 @@ export default function Erfassen({
       leere([feld.id])
       return
     }
+    if (feld.typ === 'liste' && feld.fest) {
+      // „Sonstiges“: nur speichern, die feste Liste bleibt unverändert
+      await sofortSpeichern(feld, gleicherEintrag(eingabe, feld.fest.map((o) => o.wert)) ?? eingabe)
+      return
+    }
     const wert = gleicherEintrag(eingabe, listen[feld.id] ?? []) ?? eingabe
     if (await alsKorrektur(feld, wert)) return
     await sofortSpeichern(feld, wert, (listen[feld.id] ?? []).includes(wert) ? {} : { [feld.id]: [wert] })
@@ -245,7 +251,10 @@ export default function Erfassen({
 
     for (const feld of felderDesTabs) {
       let roh = (eingaben[feld.id] ?? '').trim()
-      if (feld.typ === 'liste' && roh === NEUER_EINTRAG) {
+      if (feld.typ === 'liste' && feld.fest && roh === NEUER_EINTRAG) {
+        roh = (entwurf.neu[feld.id] ?? '').trim()
+        roh = gleicherEintrag(roh, feld.fest.map((o) => o.wert)) ?? roh
+      } else if (feld.typ === 'liste' && roh === NEUER_EINTRAG) {
         roh = (entwurf.neu[feld.id] ?? '').trim()
         roh = gleicherEintrag(roh, listen[feld.id] ?? []) ?? roh
         if (roh && (await alsKorrektur(feld, roh))) continue
@@ -391,6 +400,33 @@ export default function Erfassen({
     switch (feld.typ) {
       case 'auswahl': {
         const zuletzt = feld.ohneLetztenWert ? undefined : letzte[feld.id]?.wert
+        if (feld.beides) {
+          // zwei große Knöpfe, dazwischen ein kleiner für beide zugleich (eigener Wert)
+          const beides = feld.beides
+          const [links, rechts] = feld.optionen
+          const gezeigt = sofort ? zuletzt : wert || undefined
+          const an = (o: string) => gezeigt === o || gezeigt === beides
+          const markiert = (o: string) => (!sofort && !wert && (zuletzt === o || zuletzt === beides) ? 'zuletzt' : '')
+          const waehle = (o: string) => (sofort ? sofortSpeichern(feld, o) : setze(feld.id, wert === o ? '' : o))
+          return (
+            <div className={`segmented beides ${klassen}`}>
+              {[links, beides, rechts].map((o) => (
+                <button
+                  key={o}
+                  type="button"
+                  className={[o === beides ? 'mitte' : '', (o === beides ? gezeigt === beides : an(o)) ? 'active' : markiert(o)]
+                    .filter(Boolean)
+                    .join(' ')}
+                  title={o}
+                  aria-label={o}
+                  onClick={() => waehle(o)}
+                >
+                  {o === beides ? '+' : o}
+                </button>
+              ))}
+            </div>
+          )
+        }
         return (
           <div className={`segmented ${klassen}`}>
             {feld.optionen.map((o) => {
@@ -427,18 +463,19 @@ export default function Erfassen({
               }}
             >
               <option value="">{platzhalter(feld) || '– auswählen –'}</option>
-              {(listen[feld.id] ?? []).map((z) => (
-                <option key={z} value={z}>
-                  {z}
+              {listenEintraege(feld, listen).map((o) => (
+                <option key={o.wert} value={o.wert}>
+                  {o.text ?? o.wert}
                 </option>
               ))}
-              <option value={NEUER_EINTRAG}>＋ neuer Eintrag …</option>
+              {!feld.fest && <option value={NEUER_EINTRAG}>＋ neuer Eintrag …</option>}
+              {feld.fest && feld.sonstiges && <option value={NEUER_EINTRAG}>Sonstiges …</option>}
             </select>
             {wert === NEUER_EINTRAG && (
               <input
                 type="text"
                 autoFocus
-                placeholder={`neuer Eintrag für „${feld.label}“`}
+                placeholder={feld.fest ? 'Zustand beschreiben' : `neuer Eintrag für „${feld.label}“`}
                 value={entwurf.neu[feld.id] ?? ''}
                 onChange={(e) => {
                   const v = e.target.value

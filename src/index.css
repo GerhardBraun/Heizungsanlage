@@ -217,6 +217,21 @@ button.primary {
   color: #fff;
 }
 
+/* Ladeaktivität: Beladen | + | Entladen – der kleine Knopf schaltet beide ein */
+.segmented.beides {
+  flex-wrap: nowrap;
+}
+
+.segmented.beides button {
+  flex: 1 1 0;
+}
+
+.segmented.beides button.mitte {
+  flex: 0 0 2.2rem;
+  padding: 0.4rem 0;
+  font-weight: 700;
+}
+
 .liste-eingabe {
   display: flex;
   flex-direction: column;

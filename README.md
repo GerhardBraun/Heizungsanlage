@@ -7,11 +7,11 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
 
 **Registerkarte Geräte**
 - *AL-KO Luftheizgerät:* Betriebsart (Aus/Start/Komfort), Stufe (0/1/2/3), Pumpe (Auto/Aus/Ein), Heizkreis Vorlauf und Rücklauf, SUP-Temperatur min und max, Raumfühler
-- *P5 Pellet Kessel:* Zustand (Liste), Sollansteuerung (%), Vorlauf, Temperatur;
+- *P5 Pellet Kessel:* Zustand (feste Liste im Ablauf des Kesseldisplays, nummeriert ab „AGR reinigen“; „Sonstiges …“ für einen bisher nicht gesehenen Zustand), Sollansteuerung (%), Vorlauf, Temperatur;
   mit dem Kästchen „Aufheizvorgang beobachten“ zusätzlich Saugzugsteuerung (%), Abgastemperatur,
   Restsauerstoff (%), Rücklauftemperatur, Vorrat in % wie im Kesseldisplay
   (100 % = 95 kg; gespeichert wird derselbe Vorrat in kg wie auf *Lauf*, ohne Auffüllen/rückgängig)
-- *Pufferspeicher:* Ladeaktivität (Liste), Ladezustand (%), Fühler A / H und E / J, Druck (bar, 1,0–5,0: `3` → 3,0, `25` → 2,5)
+- *Pufferspeicher:* Ladeaktivität (Beladen | + | Entladen; „+“ speichert „Be- und Entladen“), akt. Zustand (keine Anforderung / Anforderung vorhanden / Anforderung für vollständiges Laden), Ladezustand (%), Fühler A / H und E / J, Druck (bar, 1,0–5,0: `3` → 3,0, `25` → 2,5)
 
 **Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf Ist und Soll (Soll 0 = aus); Außentemperatur; Rücklauf Pf und Gem in einer Zeile (an den analogen Thermometern abgelesen) (°C)
 
@@ -25,7 +25,7 @@ außerdem *Gottesdienst:* Besucherzahl, Empfinden (zu kalt / kühl / ausreichend
 
 **Registerkarte Freitext:** eigene Karte mit Speichern-Knopf. Bei Freitext, Besucherzahl und Empfinden wird der letzte Wert nicht angezeigt.
 
-Listen („Liste“) werden im Gebrauch erweitert und unter *Daten* gepflegt.
+Feste Auswahllisten stehen in `felder.ts` (`fest`); Listen ohne `fest` würden im Gebrauch erweitert und unter *Daten* gepflegt.
 Ist ein neuer Eintrag offensichtlich die Korrektur eines Schreibfehlers eines bestehenden
 (ein bis zwei Buchstaben vertauscht, fehlend, zu viel oder falsch; abweichende Zahlen zählen nie),
 fragt die App nach und korrigiert dann nur die Liste und die damit erfassten Werte – ohne neuen
