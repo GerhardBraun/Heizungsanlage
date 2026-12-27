@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Messwert } from '../types'
 
 /** Montags ab dieser Stunde wird an das Zurücksetzen des Tageszählers erinnert */
-const AB_STUNDE = 5
+const AB_STUNDE = 4
 /** „Später erinnern“ blendet die Erinnerung so lange aus */
 const SPAETER_MINUTEN = 60
 

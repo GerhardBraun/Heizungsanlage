@@ -13,7 +13,7 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
   (100 % = 95 kg; gespeichert wird derselbe Vorrat in kg wie auf *Lauf*, ohne Auffüllen/rückgängig)
 - *Pufferspeicher:* Ladeaktivität (Beladen | + | Entladen; „+“ speichert „Be- und Entladen“), akt. Zustand (keine Anforderung / Anforderung vorhanden / Anforderung für vollständiges Laden), Ladezustand (%), Fühler A / H und E / J, Druck (bar, 1,0–5,0: `3` → 3,0, `25` → 2,5)
 
-**Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf Ist und Soll (Soll 0 = aus); Außentemperatur; Rücklauf Pf und Gem in einer Zeile (an den analogen Thermometern abgelesen) (°C)
+**Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf Ist und Soll (Soll 0 = aus); Außentemperatur; Rücklauf Gem und Pf in einer Zeile (an den analogen Thermometern abgelesen, Anordnung wie am Verteiler) (°C)
 
 **Registerkarte Lauf** (wie die Registerseiten im Kesseldisplay): *P5 Pellet Kessel* mit Betriebsstunden und Brennerstarts;
 *Brennstoff-Vorrat* mit Gesamtverbrauch (t), Tageszähler (t), Vorrat (kg)
@@ -27,7 +27,7 @@ außerdem *Gottesdienst:* Besucherzahl, Empfinden (zu kalt / kühl / ausreichend
 
 Feste Auswahllisten stehen in `felder.ts` (`fest`); Listen ohne `fest` würden im Gebrauch erweitert und unter *Daten* gepflegt.
 
-**Erinnerung am Montagmorgen:** montags ab 5 Uhr erscheint oben „Tageszähler zurücksetzen“ mit „Später erinnern“ (eine Stunde) und „Erledigt“. Sie verschwindet auch von selbst, sobald an diesem Montag auf „Lauf“ ein Zurücksetzen gespeichert wurde. Nur bei geöffneter App – eine PWA ohne Server kann keine Benachrichtigung schicken.
+**Erinnerung am Montagmorgen:** montags ab 4 Uhr erscheint oben „Tageszähler zurücksetzen“ mit „Später erinnern“ (eine Stunde) und „Erledigt“. Sie verschwindet auch von selbst, sobald an diesem Montag auf „Lauf“ ein Zurücksetzen gespeichert wurde. Nur bei geöffneter App – eine PWA ohne Server kann keine Benachrichtigung schicken.
 
 Ist ein neuer Eintrag offensichtlich die Korrektur eines Schreibfehlers eines bestehenden
 (ein bis zwei Buchstaben vertauscht, fehlend, zu viel oder falsch; abweichende Zahlen zählen nie),

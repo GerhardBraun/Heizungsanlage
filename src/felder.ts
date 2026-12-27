@@ -242,8 +242,8 @@ export const FELDER: Feld[] = [
   temp('hk_gemeindehaus_soll', 'heizkreise', 'Gemeindehaus Soll', WASSER, { kurz: 'Soll', nullErlaubt: true }),
   temp('hk_aussen', 'heizkreise', 'Außentemperatur', [-30, 40]),
   // Rückläufe: an den analogen Thermometern abgelesen, deshalb zuletzt
-  { ...analog('hk_pfarrhaus_ruecklauf', 'heizkreise', 'Pfarrhaus Rücklauf', [5, 99]), kurz: 'Pf' },
   { ...analog('hk_gemeindehaus_ruecklauf', 'heizkreise', 'Gemeindehaus Rücklauf', [5, 99]), kurz: 'Gem' },
+  { ...analog('hk_pfarrhaus_ruecklauf', 'heizkreise', 'Pfarrhaus Rücklauf', [5, 99]), kurz: 'Pf' },
 
   { id: 'lauf_betriebsstunden', gruppe: 'lauf', label: 'Betriebsstunden', typ: 'zahl', einheit: 'h', dezimalen: 1, fortlaufend: true, unveraendert: true },
   { id: 'lauf_brennerstarts', gruppe: 'lauf', label: 'Brennerstarts', typ: 'zahl', einheit: '', dezimalen: 0, fortlaufend: true, unveraendert: true },
@@ -290,7 +290,7 @@ export const ZEILEN: {
   { label: 'Gemeindehaus', felder: ['hk_gemeindehaus_ist', 'hk_gemeindehaus_soll'] },
   { label: 'Außentemperatur', felder: ['hk_aussen', null] },
   // trenner: Linie darüber (Rückläufe werden an den analogen Thermometern abgelesen, nicht im Display)
-  { label: 'Rücklauf', felder: ['hk_pfarrhaus_ruecklauf', 'hk_gemeindehaus_ruecklauf'], trenner: true },
+  { label: 'Rücklauf', felder: ['hk_gemeindehaus_ruecklauf', 'hk_pfarrhaus_ruecklauf'], trenner: true },
 ]
 
 /**
