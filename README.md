@@ -26,6 +26,8 @@ außerdem *Gottesdienst:* Besucherzahl, Empfinden (zu kalt / kühl / ausreichend
 **Registerkarte Freitext:** eigene Karte mit Speichern-Knopf. Bei Freitext, Besucherzahl und Empfinden wird der letzte Wert nicht angezeigt.
 
 Feste Auswahllisten stehen in `felder.ts` (`fest`); Listen ohne `fest` würden im Gebrauch erweitert und unter *Daten* gepflegt.
+
+**Erinnerung am Montagmorgen:** montags ab 5 Uhr erscheint oben „Tageszähler zurücksetzen“ mit „Später erinnern“ (eine Stunde) und „Erledigt“. Sie verschwindet auch von selbst, sobald an diesem Montag auf „Lauf“ ein Zurücksetzen gespeichert wurde. Nur bei geöffneter App – eine PWA ohne Server kann keine Benachrichtigung schicken.
 Ist ein neuer Eintrag offensichtlich die Korrektur eines Schreibfehlers eines bestehenden
 (ein bis zwei Buchstaben vertauscht, fehlend, zu viel oder falsch; abweichende Zahlen zählen nie),
 fragt die App nach und korrigiert dann nur die Liste und die damit erfassten Werte – ohne neuen

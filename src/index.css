@@ -797,3 +797,30 @@ button.gefahr {
   border-color: #8a3030;
   color: #f5d0d0;
 }
+
+/* Erinnerung am Montagmorgen (Tageszähler zurücksetzen) */
+.erinnerung {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0.6rem 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--akzent);
+  border-radius: 8px;
+  background: var(--akzent-bg);
+  color: var(--akzent-text);
+  font-weight: 600;
+}
+
+.erinnerung-knoepfe {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.erinnerung-knoepfe button {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 400;
+}

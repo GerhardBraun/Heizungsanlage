@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Daten from './components/Daten'
 import Erfassen from './components/Erfassen'
+import Erinnerung from './components/Erinnerung'
 import Verlauf from './components/Verlauf'
 import { EREIGNIS_ZU, EREIGNISSE, ERFASSUNGS_TABS, felderDerKarte, KORREKTUR_SEKUNDEN, type TabId } from './felder'
 import { parseZahl, zeitMs, zeitstempel } from './format'
@@ -196,6 +197,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      {loaded && <Erinnerung messwerte={messwerte} />}
       <main className="content">
         {ERFASSUNGS_TABS.some((t) => t.id === tab) && (
           <Erfassen
