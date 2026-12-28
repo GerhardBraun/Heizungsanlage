@@ -11,7 +11,7 @@ Jeder Wert wird mit Zeitstempel (`YYYY-MM-DD hh:mm:ss`) lokal im Browser (Indexe
   mit dem Kästchen „Aufheizvorgang beobachten“ zusätzlich Saugzugsteuerung (%), Abgastemperatur,
   Restsauerstoff (%), Rücklauftemperatur, Vorrat in % wie im Kesseldisplay
   (100 % = 95 kg; gespeichert wird derselbe Vorrat in kg wie auf *Lauf*, ohne Auffüllen/rückgängig)
-- *Pufferspeicher:* Ladeaktivität (Beladen | + | Entladen; „+“ speichert „Be- und Entladen“), akt. Zustand (keine Anforderung / Anforderung vorhanden / Anforderung für vollständiges Laden), Ladezustand (%), Fühler A / H und E / J, Druck (bar, 1,0–5,0: `3` → 3,0, `25` → 2,5)
+- *Pufferspeicher:* Ladeaktivität (Beladen | + | Entladen; „+“ speichert „Be- und Entladen“), akt. Zustand (keine Anforderung / Anforderung vorhanden / Anforderung für vollständiges Laden), Ladezustand (%), Fühler 1B / 2B und 1I / 2I, Druck (bar, 1,0–5,0: `3` → 3,0, `25` → 2,5)
 
 **Registerkarte Heizkreise:** je Pfarrhaus und Gemeindehaus Vorlauf Ist und Soll (Soll 0 = aus); Außentemperatur; Rücklauf Gem und Pf in einer Zeile (an den analogen Thermometern abgelesen, Anordnung wie am Verteiler) (°C)
 
@@ -49,7 +49,7 @@ Zeitstempel. Weicht die Eingabe nur in Groß-/Kleinschreibung ab, gilt der beste
 
 Während der Eingabe steht links im Feld, wie die Eingabe gelesen wird (z. B. „= 14,2“).
 
-**Fühler A/E/H/J** stehen als A H / E J, die Tab-Taste springt aber A → E → H → J (wie im Kesseldisplay).
+**Fühler 1B/1I/2B/2I** (bis Dez. 2026 A/E/H/J, gleiche Felder) stehen als 1B 2B / 1I 2I, die Tab-Taste springt aber 1B → 1I → 2B → 2I (wie im Kesseldisplay).
 
 **Speichern:** Auf der Karte *Geräte* (Messreihen) wird jeder Wert sofort gespeichert – Knöpfe und
 Listen beim Antippen, Eingabefelder beim Verlassen (oder mit Enter). Ein neuer Wert innerhalb von

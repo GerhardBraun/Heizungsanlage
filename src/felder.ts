@@ -227,10 +227,10 @@ export const FELDER: Feld[] = [
     fest: [{ wert: 'keine Anforderung' }, { wert: 'Anforderung vorhanden' }, { wert: 'Anforderung für vollständiges Laden' }],
   },
   { id: 'puffer_ladezustand', gruppe: 'puffer', label: 'Ladezustand', typ: 'zahl', einheit: '%', dezimalen: 0 },
-  temp('puffer_a', 'puffer', 'Fühler A', WASSER, { kurz: 'A' }),
-  temp('puffer_e', 'puffer', 'Fühler E', WASSER, { kurz: 'E' }),
-  temp('puffer_h', 'puffer', 'Fühler H', WASSER, { kurz: 'H' }),
-  temp('puffer_j', 'puffer', 'Fühler J', WASSER, { kurz: 'J' }),
+  temp('puffer_a', 'puffer', 'Fühler 1B', WASSER, { kurz: '1B' }),
+  temp('puffer_e', 'puffer', 'Fühler 1I', WASSER, { kurz: '1I' }),
+  temp('puffer_h', 'puffer', 'Fühler 2B', WASSER, { kurz: '2B' }),
+  temp('puffer_j', 'puffer', 'Fühler 2I', WASSER, { kurz: '2I' }),
   // Druck in bar: einstellig ganze bar (3 → 3,0), zweistellig immer ÷10 (25 → 2,5)
   { id: 'puffer_druck', gruppe: 'puffer', label: 'Druck', typ: 'zahl', einheit: 'bar', dezimalen: 1, bereich: [1, 5] },
 
@@ -284,7 +284,7 @@ export const ZEILEN: {
 }[] = [
   { label: 'Heizkreis', felder: ['alko_vorlauf', 'alko_ruecklauf'], langeBeschriftung: true },
   { label: 'SUP-Temperatur', felder: ['alko_sup_min', 'alko_sup_max'], langeBeschriftung: true },
-  // raster: 2 × 2, spaltenweise gefüllt – A H / E J, die Tab-Taste geht aber A → E → H → J (wie im Kesseldisplay)
+  // raster: 2 × 2, spaltenweise gefüllt – 1B 2B / 1I 2I, die Tab-Taste geht aber 1B → 1I → 2B → 2I (ids puffer_a/e/h/j wie früher A/E/H/J) (wie im Kesseldisplay)
   { label: 'Fühler', felder: ['puffer_a', 'puffer_e', 'puffer_h', 'puffer_j'], raster: true },
   { label: 'Pfarrhaus', titel: 'Vorlauf', felder: ['hk_pfarrhaus_ist', 'hk_pfarrhaus_soll'] },
   { label: 'Gemeindehaus', felder: ['hk_gemeindehaus_ist', 'hk_gemeindehaus_soll'] },

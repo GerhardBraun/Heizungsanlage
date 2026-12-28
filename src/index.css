@@ -411,7 +411,7 @@ label.checkbox.aufheizen {
   gap: 0.6rem;
 }
 
-/* 2 × 2 spaltenweise: DOM- und Tab-Reihenfolge A, E, H, J; Anzeige A H / E J */
+/* 2 × 2 spaltenweise: DOM- und Tab-Reihenfolge 1B, 1I, 2B, 2I; Anzeige 1B 2B / 1I 2I */
 .feld-eingabe.mehrfach.raster {
   display: grid;
   grid-template-columns: 1fr 1fr;
