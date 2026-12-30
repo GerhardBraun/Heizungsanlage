@@ -5,8 +5,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 // https://vite.dev/config/
 export default defineConfig({
   base: '/Heizungsanlage/',
-  // beim Start automatisch einen Browser-Tab öffnen
-  server: { open: true },
+  // eigener Port (5173 Sternsinger, 5180/5181 Kirchenführer); strictPort: bei belegtem Port Fehler statt Ausweichen
+  // – beim Start automatisch einen Browser-Tab öffnen
+  server: { port: 5190, strictPort: true, open: true },
+  preview: { port: 5191, strictPort: true },
   plugins: [
     react(),
     VitePWA({

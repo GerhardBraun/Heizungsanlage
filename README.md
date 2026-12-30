@@ -91,5 +91,7 @@ npm install
 npm run dev
 ```
 
+`npm run dev` läuft auf http://localhost:5190/Heizungsanlage/ (`npm run preview` auf Port 5191) – fester Port, damit es keine Überschneidung mit Sternsinger (5173) und Kirchenführer (5180/5181) gibt.
+
 Deploy: Push auf `main` → GitHub Actions baut und veröffentlicht auf GitHub Pages
 (`https://gerhardbraun.github.io/Heizungsanlage/`).
