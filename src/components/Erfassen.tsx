@@ -407,7 +407,13 @@ export default function Erfassen({
           const gezeigt = sofort ? zuletzt : wert || undefined
           const an = (o: string) => gezeigt === o || gezeigt === beides
           const markiert = (o: string) => (!sofort && !wert && (zuletzt === o || zuletzt === beides) ? 'zuletzt' : '')
-          const waehle = (o: string) => (sofort ? sofortSpeichern(feld, o) : setze(feld.id, wert === o ? '' : o))
+          // eingeschaltetes „+“ nochmals gedrückt: alles aus („Keine Ladung“)
+          const ziel = (o: string) => (o === beides && feld.keines && gezeigt === beides ? feld.keines : o)
+          const waehle = (o: string) => {
+            const w = ziel(o)
+            if (sofort) sofortSpeichern(feld, w)
+            else setze(feld.id, wert === w ? '' : w)
+          }
           return (
             <div className={`segmented beides ${klassen}`}>
               {[links, beides, rechts].map((o) => (

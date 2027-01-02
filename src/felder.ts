@@ -111,6 +111,8 @@ export interface AuswahlFeld extends FeldBasis {
    * (z. B. „Be- und Entladen“); ein großer Knopf allein schaltet ihn wieder aus
    */
   beides?: string
+  /** der eingeschaltete kleine Knopf, nochmals gedrückt, schaltet alles aus und speichert diesen Wert */
+  keines?: string
 }
 
 export interface ListenOption {
@@ -218,7 +220,7 @@ export const FELDER: Feld[] = [
   { id: 'p5_restsauerstoff', gruppe: 'p5', label: 'Restsauerstoff', typ: 'zahl', einheit: '%', dezimalen: 1, bereich: [0, 21], aufheizen: true },
   temp('p5_ruecklauf', 'p5', 'Rücklauftemperatur', WASSER, { aufheizen: true }),
 
-  { id: 'puffer_zustand', gruppe: 'puffer', label: 'Ladeaktivität', typ: 'auswahl', optionen: ['Beladen', 'Entladen'], beides: 'Be- und Entladen' },
+  { id: 'puffer_zustand', gruppe: 'puffer', label: 'Ladeaktivität', typ: 'auswahl', optionen: ['Beladen', 'Entladen'], beides: 'Be- und Entladen', keines: 'Keine Ladung' },
   {
     id: 'puffer_anforderung',
     gruppe: 'puffer',
